@@ -1,3 +1,6 @@
 dist/
 node_modules/
 .DS_Store
+
+# marketing clips: large renders, kept out of git (see marketing/clips/README.md)
+marketing/clips/*.mp4
