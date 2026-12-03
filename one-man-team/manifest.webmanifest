@@ -2,7 +2,7 @@
   "id": "./",
   "name": "One-Man Team",
   "short_name": "One-Man Team",
-  "description": "A free football game in your browser where you play every player in one attacking move, one at a time.",
+  "description": "Control every player. One at a time. A football game where you play the pass, then run onto it yourself, until the last player scores.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

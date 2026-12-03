@@ -86,11 +86,11 @@ body{width:1200px;height:630px;background:%s;color:%s;font:600 20px/1.3 "BC",san
 .plate img{display:block;width:100%%;height:100%%;object-fit:cover;object-position:50%% 50%%}
 </style></head><body>
 <div class="dots"></div>
-<div class="strip"><span>Ollywood Games · Official matchday programme</span><span>Price: nothing</span></div>
+<div class="strip"><span>Ollywood Games · Official matchday programme</span><span>Issue No. 1</span></div>
 <div class="left"><div class="row"><div class="icon">%s</div><div class="wm">%s</div></div>
-<p class="pitch">A free football game in your browser where you play every player in one attacking move, one at a time.</p></div>
+<p class="pitch"><b>Control every player. One at a time.</b><br>Play the pass. Then run onto it. Then score it.</p></div>
 <div class="plate"><img src="data:image/png;base64,%s"></div>
-<div class="foot"><b>Play free</b><span>In your browser · no download</span></div>
+<div class="foot"><b>Play now</b><span>onemanteam.app</span></div>
 </body></html>''' % (ff('BC', 'barlow-condensed-latin-700-normal.woff2', 700), ff('BW', 'barlow-latin-600-normal.woff2', 600),
                      B.PAPER, B.INK, B.INK, B.INK, B.INK, B.TOMATO, B.INK, B.INK, B.INK, B.INK, B.FELT,
                      icon, stack, shot)

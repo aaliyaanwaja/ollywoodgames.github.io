@@ -235,7 +235,7 @@
     state = 'home'; hideOv(); sim = null; rsim = null;
     $('home').className = 'screen cover';
     $('home').innerHTML =
-      '<div class="cv-in"><div class="strip"><span>Official matchday programme</span><span>Price: nothing</span></div>' +
+      '<div class="cv-in"><div class="strip"><span>Official matchday programme</span><span>Issue No. 1</span></div>' +
       '<h1 class="title big">' + titleHtml() + '</h1>' +
       '<p class="strap">You are the whole team.<br>One player at a time.</p>' + COVER_ART +
       '<p class="cv-note">Play the pass. Then go back and be the one who runs onto it.</p></div>' +
