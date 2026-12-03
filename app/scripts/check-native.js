@@ -119,11 +119,12 @@ try {
     assert.ok(manifest.includes('android:allowBackup="true"'));
     assert.ok(manifest.includes('android:enableOnBackInvokedCallback="false"'));
   });
-  t('Android: the only permission is VIBRATE; INTERNET and the template extras are removed', () => {
+  t('Android: the only permissions are INTERNET (Daily Move files) and VIBRATE; the template extras are removed; no AD_ID', () => {
     const perms = [...manifest.matchAll(/<uses-permission android:name="([^"]+)"(\s+tools:node="remove")?\/>/g)];
-    assert.deepStrictEqual(perms.filter(m => !m[2]).map(m => m[1]), ['android.permission.VIBRATE']);
+    assert.deepStrictEqual(perms.filter(m => !m[2]).map(m => m[1]).sort(), ['android.permission.INTERNET', 'android.permission.VIBRATE']);
     const removed = perms.filter(m => m[2]).map(m => m[1]);
-    for (const p of ['INTERNET', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'SYSTEM_ALERT_WINDOW']) assert.ok(removed.includes('android.permission.' + p), p);
+    for (const p of ['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'SYSTEM_ALERT_WINDOW']) assert.ok(removed.includes('android.permission.' + p), p);
+    assert.ok(!removed.includes('android.permission.INTERNET'), 'INTERNET must not be removed from the store build');
     assert.ok(!/AD_ID/.test(manifest));
   });
 

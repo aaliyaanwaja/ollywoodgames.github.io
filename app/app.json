@@ -56,7 +56,7 @@
         "monochromeImage": "./assets/adaptive-monochrome.png",
         "backgroundColor": "#2F7D4F"
       },
-      "permissions": ["android.permission.VIBRATE"],
+      "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
     },
     "plugins": [

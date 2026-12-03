@@ -1,0 +1,95 @@
+# Builds the signed Android App Bundle (.aab) for Google Play on Expo's servers (EAS Build).
+#
+# Run it by hand: GitHub, Actions, "Android build (Play)", Run workflow. Nothing runs on a push.
+# Needs, once (app/store/PLAY-RELEASE-STEPS.md, part B):
+#   1. a repository secret EXPO_TOKEN holding an Expo personal access token (expo.dev/settings/access-tokens);
+#   2. the EAS project linked: `extra.eas.projectId` in app/app.json (from `eas init`);
+#   3. the Android upload keystore created once on EAS (`eas credentials -p android`), because EAS cannot generate a
+#      keystore in --non-interactive mode.
+# Signing keys never touch GitHub: EAS keeps the keystore (credentialsSource "remote" in app/eas.json) and raises
+# versionCode on every production build (appVersionSource "remote", autoIncrement true).
+# The finished .aab is downloaded from the build page on expo.dev; this run prints the link in its summary.
+name: Android build (Play)
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait:
+        description: 'Wait for the build to finish and print the .aab link (uses about 15-30 GitHub Actions minutes)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Check the EXPO_TOKEN secret is set
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Repository secret EXPO_TOKEN is missing. Settings, Secrets and variables, Actions, New repository secret. See app/store/PLAY-RELEASE-STEPS.md."
+            exit 1
+          fi
+
+      - name: Check the EAS project is linked
+        run: |
+          node -e "const a=require('./app.json').expo; if(!(a.extra&&a.extra.eas&&a.extra.eas.projectId)){console.error('::error::app/app.json has no expo.extra.eas.projectId. Run eas init once (PLAY-RELEASE-STEPS.md, part B) and commit the lines it prints.');process.exit(1)}"
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the embedded game matches one-man-team/ and the shell tests pass
+        run: |
+          node scripts/sync-game.js --check
+          node tests/shell.test.js
+
+      - name: Set up Expo and EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build the .aab on EAS (production profile)
+        env:
+          WAIT: ${{ inputs.wait }}
+        run: |
+          if [ "$WAIT" = "true" ]; then
+            eas build -p android --profile production --non-interactive --json > build.json
+            node -e "
+              const b = require('./build.json')[0] || {};
+              const page = 'https://expo.dev/accounts/' + (b.project && b.project.ownerAccount ? b.project.ownerAccount.name : '') + '/projects/' + (b.project ? b.project.slug : '') + '/builds/' + b.id;
+              const lines = ['## Android build ' + (b.status || ''),
+                '', '- Version: ' + (b.appVersion || '?') + ' (versionCode ' + (b.appBuildVersion || '?') + ')',
+                '- Build page: ' + page,
+                '- .aab download: ' + ((b.artifacts && (b.artifacts.applicationArchiveUrl || b.artifacts.buildUrl)) || 'see the build page'),
+                '', 'Upload the .aab in Play Console (Test and release, Testing, Internal testing, Create new release).'];
+              require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+              console.log(lines.join('\n'));
+              if (b.status && b.status !== 'FINISHED') process.exit(1);
+            "
+          else
+            eas build -p android --profile production --non-interactive --no-wait
+            echo "Build started. Follow it on https://expo.dev (Projects, one-man-team, Builds)." >> "$GITHUB_STEP_SUMMARY"
+          fi

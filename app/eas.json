@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 27.0.0",
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -20,6 +20,8 @@
       "ios": { "simulator": false }
     },
     "production": {
+      "autoIncrement": true,
+      "credentialsSource": "remote",
       "android": { "buildType": "app-bundle" },
       "ios": { "simulator": false }
     }

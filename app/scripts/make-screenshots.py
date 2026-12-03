@@ -22,15 +22,23 @@ How it works
      paper, ink rules, Anton caption with the tomato misregistration, ticket-stub number. Nothing is drawn over the
      capture. The caption block is under a fifth of the image height (checked below).
 
-What the eight show, their order and their captions come from docs/marketing/store-assets-plan.md. Differences,
-all deliberate:
-  - Caption 8 was "THREE STARS FOR FEW RETRIES". That is no longer how the game works (retries are free; stars are
-    for a quick finished move), so it now reads "THREE STARS FOR A QUICK MOVE".
+What the eight show, their order and their captions started from docs/marketing/store-assets-plan.md. Changes, all
+deliberate (last regenerated 3 Dec 2026, campaign v2, docs/foundation/21-campaign-v2.md):
+  - Screenshots 1-4, 6, 7 follow one move, fixture 47 "Third-man run" (a hand-built favourite, four players:
+    centre-back, holder, target man, third man). Screenshot 5 is fixture 9 "The dropping nine" (a false nine as the
+    decoy). Both are chosen by NAME, so reordering packs does not move them; override with OMT_SHOT_MOVE and
+    OMT_SHOT_DECOY. The earlier moves ("The overlap", "Last-minute winner") are no longer in the game.
+  - Caption 1 is the tagline, "Control every player. One at a time." Every plate carries the D4 Two-tone wordmark
+    from one-man-team/js/brand.js in its top strip.
+  - Caption 8 was "THREE STARS FOR FEW RETRIES". That is no longer how the game works (retries cost nothing; stars
+    are for a quick finished move), so it reads "THREE STARS FOR A QUICK MOVE".
   - Screenshot 1 is the goal itself (GOAL stamp, confetti, the three earlier runs on the cloth) rather than the
     replay, because in the game the replay always runs behind the result sheet, which is screenshot 7.
-  - Screenshot 6 shows the offside line while the striker waits for his own pass, not the failure sheet.
-  - The App Store allows ten, so iOS gets two more: the end-of-season report and a practice drill. (The briefing
-    page was tried and dropped: it is mostly empty paper and says less than either.)
+  - Screenshot 5 shows the decoy's own round: his whole round is his run, before the ball is played.
+  - Screenshot 6 is the moment the game draws the offside line: the finisher waits for his own earlier player's pass.
+  - The App Store allows ten, so iOS gets two more: the end-of-season report and a practice drill.
+  - Google Play: phone only. Tablet (7-inch, 10-inch) and Chromebook screenshots are optional on Play and none are
+    made (the game is portrait, phone-first).
 
 Sizes were checked against the stores' own help pages on 21 Nov 2026 (see app/store/release-checklist.md, Sources).
 Needs: python3, playwright (chromium), Pillow, node."""
@@ -55,20 +63,20 @@ STORES = {
 
 # The level screenshots 1-4, 6, 7 and 9 are taken from (one move, so the story is continuous), and the one for 5.
 # Chosen by NAME, so adding packs does not move them. Both are in packs 1-3.
-MOVE = 'The overlap'            # four players: holder, winger, left-back, striker
-DECOY_MOVE = 'Last-minute winner'
+MOVE = os.environ.get('OMT_SHOT_MOVE', 'Third-man run')
+DECOY_MOVE = os.environ.get('OMT_SHOT_DECOY', 'The dropping nine')
 
 SHOTS = [
     # n, file name, caption (two lines), alt text (140 characters or fewer; checked)
-    (1, 'goal', ['You play', 'every player'], 'A goal on a felt pitch with confetti, and the runs of three earlier players drawn in chalk'),
-    (2, 'pass', ['First,', 'play the pass'], 'The first player aims a pass with the aim line showing and the pass button held down'),
+    (1, 'goal', ['Control every player.', 'One at a time.'], 'The last player scores on a felt pitch with confetti, and the runs of his three earlier team-mates are drawn in chalk'),
+    (2, 'pass', ['First,', 'play the pass'], 'The first player, a centre-back, aims a pass with the aim line and landing ring showing and the pass button held down'),
     (3, 'rewind', ['Rewind.', 'Now run onto it'], 'A second player runs onto the pass while the first player replays his recorded part'),
-    (4, 'defenders', ['Defenders react', 'to every run'], 'A full-back has followed the winger inside, leaving the touchline free for the overlapping runner'),
-    (5, 'decoy', ['A decoy never', 'touches the ball'], 'A decoy runner pulls his marker away while the recorded pass travels through the gap'),
-    (6, 'offside', ['Mind your own', 'offside line'], 'The offside line across the pitch while the striker waits for a pass from his own earlier player'),
-    (7, 'replay', ['Watch the whole', 'move back'], 'Result sheet with three stars, the move time and the number of takes, over the action replay'),
-    (8, 'career', ['Three stars', 'for a quick move'], 'Fixture list of ticket stubs with stars earned, the next fixture flagged and later ones locked'),
-    (9, 'season', ['A career of', 'match moments'], 'End of season report with a rosette, stars won, fixtures won and the season table'),
+    (4, 'defenders', ['Defenders react', 'to every run'], 'The target man takes the ball in midfield while the defenders, who are never recorded, close in on him'),
+    (5, 'decoy', ['A decoy never', 'touches the ball'], 'A decoy, the false nine, drops deep and drags a defender out of the back line while the ball is still at the back'),
+    (6, 'offside', ['Mind your own', 'offside line'], 'The offside line across the pitch while the third man waits level with it for a pass from his own earlier player'),
+    (7, 'replay', ['Watch the whole', 'move back'], 'Result sheet with three stars, the score and the move time, over the full-time replay of the move'),
+    (8, 'career', ['Three stars', 'for a quick move'], 'Fixture list of ticket stubs with the stars earned, the next fixture flagged and the next season locked'),
+    (9, 'season', ['Eight seasons,', 'sixty fixtures'], 'End of season report with a rosette, stars won, fixtures won and the season table'),
     (10, 'practice', ['Learn it in', 'four short drills'], 'A practice drill: the coach explains how to aim a shot away from the goalkeeper'),
 ]
 
@@ -180,15 +188,18 @@ async def scene(n, g, raw):
     elif n == 4:    # round three: the full-back has gone inside with the winger; the overlapping runner has the line to himself
         await g.start(MOVE, 2)
         await g.until('the overlapping runner on the ball', "S && S.live === S.level.order[2] && S.ball.owner === S.live"); await g.run(120)
-    elif n == 5:    # a decoy round: no ball for the live player, his marker comes with him, the recorded pass goes through
-        await g.start(DECOY_MOVE, 2)
-        await g.until('the decoy round', "S && S.role === 'decoy' && S.live === S.level.order[2]")
-        await g.until('the through pass on its way', "S.chainPos >= 1 && S.ball.owner < 0 && S.status === 'play'"); await g.run(330)
+    elif n == 5:    # a decoy round: no ball for the live player, and his marker comes with him
+        k = await p.evaluate("(() => { const l = OMT_LEVELS[__li(%s)]; return l.order.findIndex(a => l.att[a].role === 'decoy'); })()" % json.dumps(DECOY_MOVE))
+        if k < 0: raise RuntimeError('%s has no decoy' % DECOY_MOVE)
+        await g.start(DECOY_MOVE, k)
+        await g.until('the decoy round', "S && S.role === 'decoy' && S.live === S.level.order[%d]" % k)
+        # the decoy's whole round is his run (about a second); late in it his marker has followed him out of the middle
+        await g.run(int(os.environ.get('OMT_DECOY_WAIT', '850')))
         await g.until('decoy still running', "S.role === 'decoy' && S.status === 'play' && I.state === 'play'", 16)
-    elif n == 6:    # last round: the striker waits behind the offside line for a pass his own earlier player will make
+    elif n == 6:    # last round: the finisher waits on the right side of the offside line for the pass his own earlier player
+                    # is about to make. The game draws the line only then (render.js, "offside line, while the live player waits").
         await g.start(MOVE, 3)
-        await g.until('the left-back carrying the ball', "S && S.live === S.level.order[3] && S.ball.owner === S.level.order[2]"); await g.run(2500)
-        await g.until('still waiting, line drawn', "S.ball.owner === S.level.order[2] && S.liveKickTick < 0 && FB.offsideLine(S) > 1 && S.att[S.live].y > FB.offsideLine(S)", 16)
+        await g.until('the line drawn while the finisher waits', "S && S.live === S.level.order[3] && S.role === 'ball' && S.status === 'play' && S.ball.owner >= 0 && S.ball.owner !== S.live && S.liveKickTick < 0 && S.chain[S.chainPos + 1] === S.live && FB.offsideLine(S) > 0.05 && S.att[S.live].y > FB.offsideLine(S)")
     elif n == 7:    # the result sheet over the action replay
         await g.start(MOVE)
         await g.until('the result sheet', "I.state === 'goal'"); await g.run(5200)
@@ -207,8 +218,7 @@ async def scene(n, g, raw):
     elif n == 10:   # the first practice drill, with the coach talking: reached the way a player reaches it, from Options
         await p.evaluate('__omt.home()'); await g.run(300)
         await p.click('#bOpt'); await g.run(300)
-        await p.click('#oPrac'); await g.run(400)
-        await p.click('#go'); await g.run(50)
+        await p.click('#oPrac'); await g.run(400)        # the drill starts at once: there is no briefing page
         await g.until('the striker aiming', AIMING); await g.run(96)
         await g.until('still aiming', AIMING, 16)
     await g.capture(raw)
@@ -219,6 +229,14 @@ async def scene(n, g, raw):
 def font_face(family, weight, file):
     data = base64.b64encode(open(os.path.join(GAME, 'fonts', file), 'rb').read()).decode()
     return '@font-face{font-family:"%s";font-weight:%d;src:url(data:font/woff2;base64,%s) format("woff2")}' % (family, weight, data)
+
+# the D4 Two-tone wordmark exactly as the game draws it (one-man-team/js/brand.js, generated by tools/make-brand.py)
+def _wordmark():
+    import re
+    src = open(os.path.join(GAME, 'js', 'brand.js'), encoding='utf-8').read()
+    svg = re.search(r"line: '(<svg.*?</svg>)'", src).group(1)
+    return re.sub(r' style="[^"]*"', '', svg, count=1)
+WORDMARK = _wordmark()
 
 FONTS = font_face('Anton', 400, 'anton-latin-400-normal.woff2') + \
     font_face('Barlow Condensed', 600, 'barlow-condensed-latin-600-normal.woff2') + \
@@ -251,6 +269,8 @@ body{position:relative;color:%(ink)s;font-family:"Barlow Condensed",sans-serif}
   -webkit-mask-image:linear-gradient(215deg,#000 0%%,transparent 62%%);mask-image:linear-gradient(215deg,#000 0%%,transparent 62%%)}
 .strip{position:relative;display:flex;justify-content:space-between;padding:%(sp)s 0;border-block:%(rule)s solid %(ink)s;
   font-weight:600;font-size:%(sf)s;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.strip .wm{display:block;height:1.05em;width:auto;align-self:center;color:%(ink)s}
+.strip span{align-self:center}
 .row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:%(g)s;margin-top:%(rm)s}
 h1{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:%(size)s;line-height:1.04;letter-spacing:.012em;text-transform:uppercase;
   text-shadow:%(ts)s %(ts)s 0 %(tomato)s;white-space:nowrap}
@@ -267,14 +287,14 @@ h1 span{display:block}
 </style></head><body>
 <div class="table"></div>
 <div class="plate"><img src="%(img)s" alt=""></div>
-<div class="band"><div class="strip"><span>Official matchday programme</span><span>Plate %(n)d of %(total)d</span></div>
+<div class="band"><div class="strip">%(wordmark)s<span>Plate %(n)d of %(total)d</span></div>
 <div class="row"><h1 id="cap">%(lines)s</h1><div class="stub"><small>No.</small><b>%(nn)s</b></div></div></div>
 </body></html>""" % dict(
         fonts=FONTS, W=W, H=H, paper=PAPER, shade=PAPER_SHADE, ink=INK, soft=INK_SOFT, chalk=CHALK, tomato=TOMATO, band=band, side=side,
         d1=px(2.6), d2=px(3.4), ds=px(17), rule=px(4), sh=px(10), padt=px(34), hw=px(460), hh=px(330), sp=px(7), sf=px(27), g=px(28), rm=px(22),
         size=('%dpx' % size_px) if size_px else px(100), ts=px(5), stw=px(150), sth=px(176), rad=px(10), hs=px(7), ssf=px(24), sbf=px(84),
         pl=(W - plate_w) // 2, pt=band + gap, pw=plate_w, ph=plate_h, pb=px(5), pr=px(14), ps=px(12),
-        img=img, n=n, total=total, nn='%02d' % n, lines=''.join('<span>%s</span>' % l for l in lines))
+        img=img, wordmark=WORDMARK, n=n, total=total, nn='%02d' % n, lines=''.join('<span>%s</span>' % l for l in lines))
 
 async def fit_caption(browser, store, shots):
     """One type size for the whole set: the largest at which the longest caption line fits beside the stub and the

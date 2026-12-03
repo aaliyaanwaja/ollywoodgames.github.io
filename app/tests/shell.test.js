@@ -121,16 +121,15 @@ t('config: version, package, permissions and build types are what the README say
   assert.strictEqual(app.android.versionCode, 1);
   assert.strictEqual(app.android.package, 'com.ollywoodgames.onemanteam');
   assert.strictEqual(app.orientation, 'portrait');
-  assert.deepStrictEqual(app.android.permissions, ['android.permission.VIBRATE']);
+  assert.deepStrictEqual(app.android.permissions, ['android.permission.INTERNET', 'android.permission.VIBRATE']);
   assert.strictEqual(require('../package.json').version, app.version);
   assert.strictEqual(eas.build.preview.android.buildType, 'apk');
   assert.strictEqual(eas.build.production.android.buildType, 'app-bundle');
   assert.strictEqual(eas.build.development.developmentClient, true);
   const cfg = require('../app.config.js');
   const blocked = profile => { process.env.EAS_BUILD_PROFILE = profile; return cfg({ config: JSON.parse(JSON.stringify(app)) }).android.blockedPermissions; };
-  assert.ok(blocked('production').includes('android.permission.INTERNET'));
-  assert.ok(blocked('preview').includes('android.permission.INTERNET'));
-  assert.ok(!blocked('development').includes('android.permission.INTERNET'));
+  // INTERNET is kept in every profile: the Daily Move fetches monthly files after the bundled 90 days
+  for (const profile of ['production', 'preview', 'development']) assert.ok(!blocked(profile).includes('android.permission.INTERNET'), profile);
   delete process.env.EAS_BUILD_PROFILE;
   for (const f of [app.icon, app.android.adaptiveIcon.foregroundImage, app.android.adaptiveIcon.backgroundImage, app.android.adaptiveIcon.monochromeImage,
     app.plugins.find(p => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].image]) {
@@ -194,7 +193,11 @@ t('config: store builds drop the dev-only local-network keys from the iOS Info.p
 });
 
 t('eas.json: iOS profiles for simulator, device, internal testing and the store; submit profiles for both stores', () => {
-  assert.strictEqual(eas.cli.appVersionSource, 'local');
+  // EAS keeps versionCode / buildNumber on its servers and raises them on every production build, so a build started
+  // from GitHub Actions never repeats a versionCode (app.json's values are only the starting point)
+  assert.strictEqual(eas.cli.appVersionSource, 'remote');
+  assert.strictEqual(eas.build.production.autoIncrement, true);
+  assert.strictEqual(eas.build.production.credentialsSource, 'remote');
   assert.strictEqual(eas.build.development.ios.simulator, false);
   assert.strictEqual(eas.build['development-simulator'].extends, 'development');
   assert.strictEqual(eas.build['development-simulator'].ios.simulator, true);

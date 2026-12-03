@@ -35,11 +35,17 @@ These block both stores. Each is yours alone.
 
 ## Google Play
 
+**Superseded on 3 December 2026** by `PLAY-RELEASE-STEPS.md` (the step-by-step for the first Play release, with
+builds from GitHub Actions) and `play-console-answers.md` (every Play Console answer). Changes since this table was
+written: the package name `com.ollywoodgames.onemanteam` is confirmed (D1); the Android build keeps the INTERNET
+permission for the Daily Move; Free or Paid (D5) is undecided; the contact address (D6) is `CONTACT_EMAIL_TBC` for
+now. The table is kept for reference.
+
 | # | Step | Who | Time |
 | --- | --- | --- | --- |
 | G1 | Play Console developer account: one-off registration fee, identity verification. Skip if you already have one (D4). | YOU | 30 minutes, then up to a few days for Google to verify identity |
 | G2 | `eas build --profile preview --platform android`. On the first build accept "generate a new keystore": EAS keeps it. | CMD + EAS | 5 minutes of yours, 15 to 25 building |
-| G3 | Install the APK on a real phone and work through "Checklist on a real phone" in `app/README.md`. **This is the first time the app runs on Android.** If the screen is blank, see the README note about the INTERNET permission. | YOU | 1 hour |
+| G3 | Install the APK on a real phone and work through "Checklist on a real phone" in `app/README.md`. **This is the first time the app runs on Android.** If the screen is blank, see the README section "If the preview APK shows a blank screen". | YOU | 1 hour |
 | G4 | Play Console: Create app. Name, default language English (United Kingdom), Game, Free (D5). Accept the declarations. | YOU | 10 minutes |
 | G5 | App content, all of it: privacy policy URL; ads "No"; app access "all functionality available without special access"; content rating questionnaire (IARC); target audience (D8); data safety "No data collected" while `statsUrl` is empty; the full answers for the release that switches statistics on are in `app/README.md`; government, financial and health declarations "No"; news app "No". | YOU | 45 minutes |
 | G6 | **Closed test, if your account needs it.** Google's help page "App testing requirements for new personal developer accounts" says that developers with personal accounts created after 13 November 2023 must run a closed test with at least 12 testers who have been opted in continuously for at least 14 days before they can apply for production access, and that the application is then reviewed, usually within seven days. The page speaks only of personal accounts; it does not mention organisation accounts. Play Console's Dashboard tells you whether your account is one of these. If it is: create a closed testing track, add 12 or more testers by email, send them the opt-in link, and keep them opted in for 14 days. | YOU | 1 hour to set up, then **14 days of waiting**, then **up to about 7 days** for Google to review the production application |

@@ -1,15 +1,16 @@
-// Dynamic part of the Expo config. Everything static (name, identifiers, version, icons) lives in app.json.
+// Dynamic part of the Expo config. Everything static (name, identifiers, version, icons, permissions) lives in app.json.
 //
-// Two things are decided here, both for the builds that go to testers and the stores (EAS profiles `preview` and
-// `production`), because the game makes no network request at all:
+// Network (decided 3 Dec 2026, store release 1.0.0): the Android build KEEPS the INTERNET permission, in every
+// profile. The first 90 Daily Moves (30 Nov 2026 to 27 Feb 2027) are bundled; after that the game fetches one small
+// file per month from https://onemanteam.app/one-man-team/daily/ (js/game.js, fetchMonth). Without INTERNET the Daily
+// Move would quietly stop on 28 Feb 2027. The request carries nothing about the player, and play statistics stay off
+// while statsUrl in one-man-team/js/config.js is empty. Play Data safety answers: app/store/play-console-answers.md.
+// INTERNET is listed in app.json `android.permissions` so that it is visibly intended; check-native.js asserts it.
 //
-//   Android  the build carries no INTERNET permission. Development builds keep it: the dev client has to reach Metro.
-//   iOS      the Info.plist carries no local-network keys. expo-dev-client adds NSLocalNetworkUsageDescription and
-//            NSBonjourServices so that a development build can find Metro. Its own Xcode build phase strips them from
-//            Release builds; removing them here as well means the generated Info.plist never contains a
-//            usage-description string the shipped app does not need, whatever that build phase does.
-//
-// When adverts or purchases are added, delete the INTERNET line below (see README, "Adding adverts or a purchase").
+// iOS: the store Info.plist carries no local-network keys. expo-dev-client adds NSLocalNetworkUsageDescription and
+// NSBonjourServices so that a development build can find Metro. Its own Xcode build phase strips them from Release
+// builds; removing them here as well means the generated Info.plist never contains a usage-description string the
+// shipped app does not need, whatever that build phase does. (Fetching over HTTPS needs no Info.plist key.)
 const { withInfoPlist } = require('expo/config-plugins');
 
 const DEV_ONLY_PLIST_KEYS = ['NSLocalNetworkUsageDescription', 'NSBonjourServices'];
@@ -23,12 +24,9 @@ const withoutDevOnlyPlistKeys = config =>
 module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
   const storeBuild = profile === 'preview' || profile === 'production';
-  const blocked = new Set(config.android?.blockedPermissions ?? []);
-  if (storeBuild) blocked.add('android.permission.INTERNET');
-  const out = { ...config, android: { ...config.android, blockedPermissions: [...blocked] } };
-  if (!storeBuild) return out;
+  if (!storeBuild) return config;
   // Listed FIRST on purpose. Expo chains Info.plist modifiers so that the one registered first runs last; this entry
   // therefore sees the plist after every other plugin (including the automatically applied dev-client one) has
   // written to it. tests/shell.test.js compiles the config and checks the result rather than trusting the ordering.
-  return { ...out, plugins: [withoutDevOnlyPlistKeys, ...(out.plugins ?? [])] };
+  return { ...config, plugins: [withoutDevOnlyPlistKeys, ...(config.plugins ?? [])] };
 };

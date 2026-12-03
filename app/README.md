@@ -1,15 +1,17 @@
 # One-Man Team: app shell for Android and iOS
 
 An Expo app (SDK 58, React Native 0.88) with one screen: a full-screen WebView that runs the game from
-`../one-man-team/`, fully offline. The same project builds for Google Play and for the App Store. The shell adds
+`../one-man-team/`, offline except for the Daily Move's monthly files after its 90 bundled days. The same project builds for Google Play and for the App Store. The shell adds
 what a web page cannot do on its own: it keeps the save in native storage, turns the game's vibration requests into
 real haptics, handles the Android back button, pauses when the app is backgrounded, and opens outside links in the
 system browser.
 
 No navigation library, no state library. The whole shell is `App.tsx` plus four small files in `src/`.
 
-Store paperwork lives in `store/`: `release-checklist.md` (every step and every decision, in order, for both
-stores), `app-store-listing.md`, `play-store-listing.md`, the graphics and `screenshots/`.
+Store paperwork lives in `store/`: `PLAY-RELEASE-STEPS.md` (the first Google Play release, step by step),
+`play-console-answers.md` (every Play Console answer), `release-checklist.md` (both stores, first written 21 Nov),
+`app-store-listing.md`, `play-store-listing.md`, the graphics and `screenshots/`. Android builds for Play run from
+GitHub Actions (`.github/workflows/android-build.yml`).
 
 ---
 
@@ -86,8 +88,9 @@ eas submit --profile production --platform ios       # uploads the finished buil
 - After the upload Apple processes the build for ten minutes to half an hour. It then appears under TestFlight in
   App Store Connect. Add yourself as an internal tester, install Apple's TestFlight app on the iPhone, and install
   the build from there. Internal testers need no review.
-- **Every upload needs a higher `ios.buildNumber`** in `app.json` ("1", "2", "3" ...). `version` is shared with
-  Android.
+- **Build numbers are raised by EAS.** `eas.json` uses `appVersionSource: "remote"` with `autoIncrement` on the
+  `production` profile, so every production build gets a higher `ios.buildNumber` / `android.versionCode` than the
+  last; the values in `app.json` were only the starting point. `version` ("1.0.0") is shared with Android.
 
 ### What needs a Mac, and what EAS does in the cloud
 
@@ -143,11 +146,14 @@ eas build --profile production --platform android      # produces a signed .aab
 - **Later releases:** `eas submit --profile production --platform android` sends the latest build to the internal
   track as a draft. It needs a Google service-account key, which `eas submit` walks you through once. Never commit
   that key (`.gitignore` already excludes `google-service-account*.json`).
-- **Every upload needs a higher `android.versionCode`** in `app.json` (1, 2, 3 ...). Play rejects a repeat.
-  `version` ("1.0.0") is the label players see; change it when you like, and keep `package.json` in step (a test
-  checks they match).
+- **versionCode is raised by EAS** on every production build (`appVersionSource: "remote"`, `autoIncrement: true`),
+  so Play never sees a repeat, including for builds started from GitHub Actions (`.github/workflows/android-build.yml`;
+  setup in `store/PLAY-RELEASE-STEPS.md`, part B). `version` ("1.0.0") is the label players see; change it when you
+  like, and keep `package.json` in step (a test checks they match).
 
-Signing: on the first build EAS offers to generate the Android keystore and keeps it on its servers. Say yes. In
+Signing: EAS generates the Android keystore once (`eas credentials -p android`, or the first interactive build) and
+keeps it on its servers; builds from GitHub Actions need it to exist first, because EAS cannot create one in
+`--non-interactive` mode. In
 Play Console accept Play App Signing (the default). You then never handle a key file. To keep your own backup, run
 `eas credentials` and download the keystore to somewhere safe that is not this repository.
 
@@ -164,7 +170,7 @@ App Privacy, export compliance) are in that checklist and in `store/app-store-li
 | 1 | **Package name** | `app.json` `android.package` | Permanent. See the top of this file. |
 | 2 | Expo account and EAS project | `eas login`, `eas init` | Use the account your other games build under, so the credentials sit together. |
 | 3 | Signing | Automatic | Let EAS generate the keystore; accept Play App Signing. |
-| 4 | Play Console app | Play Console, Create app | Type Game, free. Listing text is in `store/play-store-listing.md` (the description there replaces the one in `docs/marketing/play-store-listing.md`). Free cannot be changed to paid later. |
+| 4 | Play Console app | Play Console, Create app | Type Game; Free or Paid is the owner's decision (Free cannot be changed to Paid later). Listing text is in `store/play-store-listing.md`; every answer in `store/play-console-answers.md`; the order of work in `store/PLAY-RELEASE-STEPS.md`. |
 | 5 | Privacy policy URL | Play Console, App content | `https://onemanteam.app/privacy.html`. The game's Options screen links to the same page. Check that the page is live and describes this game. |
 | 6 | Data safety form | Play Console, App content | Answers for this build are below. |
 | 7 | Content rating | Play Console, App content | IARC questionnaire: no violence, no sexual content, no bad language, no gambling, no user-to-user communication, no location sharing, no purchases. See the expectations in the listing document. |
@@ -176,11 +182,11 @@ App Privacy, export compliance) are in that checklist and in `store/app-store-li
 
 ### Data safety answers for the current build
 
-Build 0.5.0 adds anonymous play statistics (`privacy.html`, "Anonymous play statistics"), but **no statistics address is
-set** (`one-man-team/js/config.js`, `statsUrl: ''`), so this build still collects, keeps and sends nothing. The store build
-is still compiled **without the INTERNET permission** (see "Permissions"), contains no advert SDK, no crash reporter and
-no account. The Daily Move's first 90 days are bundled; the app does not fetch later ones while it has no INTERNET
-permission (the web build does).
+The full set of Play Console answers, field by field, is `store/play-console-answers.md` (3 Dec 2026). In short:
+no statistics address is set (`one-man-team/js/config.js`, `statsUrl: ''`), so the build collects, keeps and sends
+nothing. The store build **keeps the INTERNET permission** (decided 3 Dec 2026): the Daily Move's first 90 days are
+bundled (to 27 Feb 2027) and later months are fetched from `https://onemanteam.app/one-man-team/daily/`. That request
+carries only the file name. No advert SDK, no crash reporter, no account.
 
 - Does your app collect or share any of the required user data types? **No.**
 - That single answer ends the form: nothing collected, nothing shared.
@@ -190,9 +196,8 @@ permission (the web build does).
 
 ### Data safety answers once the statistics address is set (same release as the switch)
 
-Switching statistics on is three changes in one release: set `statsUrl` in `one-man-team/js/config.js`; delete the
-INTERNET line in `app/app.config.js` (and the matching assertion in `scripts/check-native.js`); fill in the form as
-below. Also add the collected type to the iOS privacy manifest (`app.json`, `NSPrivacyCollectedDataTypes`:
+Switching statistics on is two changes in one release (the INTERNET permission is already there): set `statsUrl` in
+`one-man-team/js/config.js`; fill in the form as below, and update `privacy.html` first. Also add the collected type to the iOS privacy manifest (`app.json`, `NSPrivacyCollectedDataTypes`:
 `NSPrivacyCollectedDataTypeProductInteraction`, not linked, not tracking, purpose `NSPrivacyCollectedDataTypePurposeAnalytics`)
 and change the App Store privacy label to "Data Not Linked to You: Usage Data". Our reading of the forms, not legal advice.
 
@@ -282,8 +287,10 @@ and one with a camera cut-out. The iPhone list follows it.
 **Links**
 - [ ] Options, then Privacy policy opens the phone's browser. Coming back, the game is where it was.
 
-**Offline**
+**Offline and the Daily Move**
 - [ ] Everything above works in aeroplane mode.
+- [ ] With a connection, after season 1, the Daily Move shows today's move. (To test the download before February
+      2027, set the phone's date to 28 Feb 2027 or later: the move must appear once `daily/2027-02.json` is fetched.)
 
 ## Checklist on a real iPhone
 
@@ -354,10 +361,8 @@ with a Home button (iPhone SE). Items marked (*) are the ones most likely to nee
 
 ### If the preview APK shows a blank screen
 
-The most likely cause is the one thing here that is deliberate and could not be tested: the store build has no
-INTERNET permission. If the WebView refuses to show the page without it, open `app.config.js`, delete the line
-`if (offlineBuild) blocked.add('android.permission.INTERNET');`, and rebuild. The game still makes no network
-request, so the Data safety answers stay the same.
+The store build now keeps the INTERNET permission (3 Dec 2026), so the earlier suspect is gone. Check `adb logcat`
+for WebView errors and the shell's `log` messages from the page (`src/bridge.ts`).
 
 ---
 
@@ -368,7 +373,7 @@ app/
   App.tsx               the one screen: WebView + lifecycle (save loading, back, background, insets)
   index.ts              registers App
   app.json              static config: name, both identifiers, version, icons, splash, permissions, iOS privacy manifest
-  app.config.js         store builds drop the INTERNET permission (Android) and the dev-only local-network keys (iOS)
+  app.config.js         store builds drop the dev-only local-network keys (iOS); INTERNET is kept on Android for the Daily Move
   eas.json              build profiles (development, development-simulator, preview, production) and submit profiles
   src/
     game-html.js        GENERATED by `npm run sync-game`: the whole game as one string. Commit it.
@@ -537,7 +542,7 @@ Config (`app.json`, checked by `npm run check-native` in the generated project):
   or notifications. expo-dev-client adds `NSLocalNetworkUsageDescription` and `NSBonjourServices` so development
   builds can find Metro; `app.config.js` removes both from `preview` and `production` builds.
 - **`ITSAppUsesNonExemptEncryption: false`** (`ios.config.usesNonExemptEncryption`). Truthful: the app has no
-  encryption code and opens no network connection.
+  encryption code of its own; its one network request (the Daily Move file) uses HTTPS through the system.
 - **Privacy manifest** (`ios.privacyManifests`): required. Ten manifests ship inside the installed packages (React
   Native core, its bundled glog, boost and Folly, expo-constants, expo-file-system, expo-system-ui, AsyncStorage),
   declaring four required-reason API categories between them: user defaults (CA92.1), file timestamps (C617.1,
@@ -554,7 +559,7 @@ Config (`app.json`, checked by `npm run check-native` in the generated project):
 | Permission | Store build | Why |
 | --- | --- | --- |
 | `VIBRATE` | yes | Haptics. Granted at install, no prompt. |
-| `INTERNET` | **removed** | The game needs no network. Development builds keep it to reach Metro. |
+| `INTERNET` | yes | The Daily Move fetches one public file per month from onemanteam.app after the 90 bundled days. Development builds also use it to reach Metro. |
 | `SYSTEM_ALERT_WINDOW`, `READ/WRITE_EXTERNAL_STORAGE` | removed | Present in Expo's template; not needed. |
 
 iOS: no permission of any kind, so no prompt is ever shown.
@@ -599,12 +604,12 @@ all lettering outlined, so no font is needed. That module needs `uharfbuzz` and 
 
 `npm run screenshots` (`scripts/make-screenshots.py`; add `-- --sheet` for the contact sheets). It opens the real
 `one-man-team/index.html` in headless Chromium, takes control of the clock, and lets the bots from `tools/` play to
-real moments: the goal, a pass being aimed, a run onto a recorded pass, a full-back dragged out of position, a
+real moments: the goal, a pass being aimed, a run onto a recorded pass, the defence closing on the target man, a
 decoy run, the offside line, the result sheet, the fixture list, the end-of-season report and a practice drill.
-Each capture is placed untouched on a page laid out like the game's matchday programme. Levels are chosen by name
-("The overlap", "Last-minute winner"), so adding packs does not change them; the star total on the fixture list
-follows whatever the game loads, so **regenerate once the game has all 60 fixtures**. What each one shows and its
-caption follow `docs/marketing/store-assets-plan.md`, with the differences listed at the top of the script.
+Each capture is placed untouched on a page laid out like the game's matchday programme, with the D4 wordmark in the
+top strip and the tagline as caption 1. Levels are chosen by name (fixture 47 "Third-man run" and fixture 9 "The
+dropping nine" since 3 Dec 2026; override with `OMT_SHOT_MOVE` / `OMT_SHOT_DECOY`), so reordering packs does not
+change them. What each one shows and its caption follow `docs/marketing/store-assets-plan.md`, with the differences listed at the top of the script.
 
 ---
 
@@ -649,7 +654,7 @@ offers these.
 3. One purchase: `react-native-iap` or RevenueCat's `react-native-purchases`. Read what is owned at start-up,
    before the WebView is created (next to `loadSave()` in `App.tsx`), and pass it into `bootstrapScript`. Offer
    "Restore purchase" in Options through a `restore` message.
-4. **Delete the INTERNET line in `app.config.js`.** Both need the network. On iOS add the advert SDK's own
+4. The INTERNET permission is already in the store build (Daily Move). On iOS add the advert SDK's own
    Info.plist keys (AdMob needs `GADApplicationIdentifier`, `SKAdNetworkItems` and, if adverts are personalised,
    `NSUserTrackingUsageDescription`), and extend `ios.privacyManifests` with what the SDK collects.
 5. Both need a new native build; neither can be delivered by a JavaScript-only update.
@@ -658,7 +663,7 @@ offers these.
 
 - Redo the Data safety form (advert SDKs collect device identifiers; purchases involve purchase history), and
   Apple's App Privacy answers and age-rating "Advertising" answer.
-- Remove "No adverts, no purchases, no account" and "Plays without a connection" from both store descriptions.
+- The store descriptions already make no claim about adverts or purchases (3 Dec 2026); check nothing has crept back.
 - Answer "Contains ads: yes"; the advertising-ID declaration changes; the privacy policy page must name the SDKs.
 - Show Google's consent form (UMP) before the first advert where the law requires it.
 - Set the advert content rating filter to match the game's rating.
@@ -698,7 +703,7 @@ Not verified:
   in Apple's browser engine, let alone in WKWebView.
 - That the dev-launcher's Xcode build phase and the `app.config.js` plugin agree in a compiled Release build
   (the generated Info.plist was read; the compiled one was not).
-- That the Android WebView shows the page with the INTERNET permission removed.
+- That the Daily Move download works in the Android WebView and WKWebView (cross-origin fetch from the app's `.invalid` origin to onemanteam.app).
 - Signing, `eas build`, `eas submit`, TestFlight and both consoles.
 - The Xcode version on EAS's default image for SDK 58 (Apple requires Xcode 26 or later for uploads).
 - The two network-only expo-doctor checks.
