@@ -200,7 +200,7 @@ All text and graphics are in `app/store/play-store-listing.md`:
 | App icon | `app/store/play-icon-512.png` |
 | Feature graphic | `app/store/feature-graphic-1024x500.png` |
 | Video (optional) | Leave empty |
-| Phone screenshots | `app/store/screenshots/android/01-goal.png` to `08-career.png`, in that order, with the alt text from the table |
+| Phone screenshots | `app/store/screenshots/android/01-goal.png` to `08-practice.png`, in that order, with the alt text from the table |
 | 7-inch and 10-inch tablet, Chromebook screenshots | Leave empty (optional) |
 | Translation | Add English (United States) with the US title, short and full description |
 

@@ -598,18 +598,19 @@ all lettering outlined, so no font is needed. That module needs `uharfbuzz` and 
 | `../one-man-team/icons/*` | The web manifest's icons (same file names as before), plus favicons (a small-size redraw), the apple-touch icon. Lockups, wordmarks and the share card come from `../tools/make-brand.py` |
 | `store/screenshots/android/*.png` | Eight Google Play phone screenshots, 1080 by 1920 |
 | `store/screenshots/ios/*.png` | Ten App Store screenshots, 1320 by 2868 (6.9-inch iPhone; Apple scales the smaller sizes from it) |
-| `store/screenshots/index.json`, `preview-*.png` | Captions, alt text and sizes; contact sheets. Not for upload. |
+| `store/screenshots/index.json`, `preview-*.png` | Captions, alt text, sizes and measured pitch centre; overview sheets. Not for upload. |
 
 ### Store screenshots
 
-`npm run screenshots` (`scripts/make-screenshots.py`; add `-- --sheet` for the contact sheets). It opens the real
+`npm run screenshots` (`scripts/make-screenshots.py`; add `-- --sheet` for the overview sheets). It opens the real
 `one-man-team/index.html` in headless Chromium, takes control of the clock, and lets the bots from `tools/` play to
-real moments: the goal, a pass being aimed, a run onto a recorded pass, the defence closing on the target man, a
-decoy run, the offside line, the result sheet, the fixture list, the end-of-season report and a practice drill.
-Each capture is placed untouched on a page laid out like the game's matchday programme, with the D4 wordmark in the
-top strip and the tagline as caption 1. Levels are chosen by name (fixture 47 "Third-man run" and fixture 9 "The
-dropping nine" since 3 Dec 2026; override with `OMT_SHOT_MOVE` / `OMT_SHOT_DECOY`), so reordering packs does not
-change them. What each one shows and its caption follow `docs/marketing/store-assets-plan.md`, with the differences listed at the top of the script.
+real moments: the goal, a pass being aimed, a run onto a recorded pass, the defence closing on the target man, the
+last player lining up his shot, a decoy run, the fixture list, a practice drill, and (iOS only) the end-of-season
+report and the full-time replay. Design v2 (3 Dec 2026): a plain ink caption on paper, then the pitch alone, full
+width, cropped around its own centre line (found in the pixels and checked to within 2 px), then the "CONTROL THE n"
+pill from the gameplay clips. Menus are shown whole on felt. Levels are chosen by name (fixture 47 "Third-man run" and
+fixture 9 "The dropping nine"; override with `OMT_SHOT_MOVE` / `OMT_SHOT_DECOY`), so reordering packs does not change
+them. Reasons: `docs/marketing/2026-12-03-screenshot-redesign.md`.
 
 ---
 

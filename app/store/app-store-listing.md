@@ -332,21 +332,22 @@ screenshots for the folding iPhone become required in April 2027 for apps built 
 nothing is needed for that today. No iPad screenshots are needed because the app is iPhone only.
 
 Upload in this order. Apple has no alt-text field; the alt text is for Google Play and the web page. Regenerated on
-3 Dec 2026 from the current campaign (fixture 47 "Third-man run" and fixture 9 "The dropping nine"), with the D4
-wordmark in each plate's top strip and the tagline as caption 1.
+3 Dec 2026 (design v2, the same design as the Play set on the taller iPhone page: the spare height goes to bigger
+captions and pills, not a bigger pitch, so the pitch stays whole and centred). Screenshots 1 to 8 are the Play set;
+9 and 10 add the end-of-season report and the full-time replay.
 
-| # | File | Caption on it | Alt text | Alt length |
-| --- | --- | --- | --- | --- |
-| 1 | `screenshots/ios/01-goal.png` | CONTROL EVERY PLAYER. ONE AT A TIME. | The last player scores on a felt pitch with confetti, and the runs of his three earlier team-mates are drawn in chalk | 117 |
-| 2 | `screenshots/ios/02-pass.png` | FIRST, PLAY THE PASS | The first player, a centre-back, aims a pass with the aim line and landing ring showing and the pass button held down | 117 |
-| 3 | `screenshots/ios/03-rewind.png` | REWIND. NOW RUN ONTO IT | A second player runs onto the pass while the first player replays his recorded part | 83 |
-| 4 | `screenshots/ios/04-defenders.png` | DEFENDERS REACT TO EVERY RUN | The target man takes the ball in midfield while the defenders, who are never recorded, close in on him | 102 |
-| 5 | `screenshots/ios/05-decoy.png` | A DECOY NEVER TOUCHES THE BALL | A decoy, the false nine, drops deep and drags a defender out of the back line while the ball is still at the back | 113 |
-| 6 | `screenshots/ios/06-offside.png` | MIND YOUR OWN OFFSIDE LINE | The offside line across the pitch while the third man waits level with it for a pass from his own earlier player | 112 |
-| 7 | `screenshots/ios/07-replay.png` | WATCH THE WHOLE MOVE BACK | Result sheet with three stars, the score and the move time, over the full-time replay of the move | 97 |
-| 8 | `screenshots/ios/08-career.png` | THREE STARS FOR A QUICK MOVE | Fixture list of ticket stubs with the stars earned, the next fixture flagged and the next season locked | 103 |
-| 9 | `screenshots/ios/09-season.png` | EIGHT SEASONS, SIXTY FIXTURES | End of season report with a rosette, stars won, fixtures won and the season table | 81 |
-| 10 | `screenshots/ios/10-practice.png` | LEARN IT IN FOUR SHORT DRILLS | A practice drill: the coach explains how to aim a shot away from the goalkeeper | 79 |
+| # | File | Caption on it | Under the pitch | Alt text | Alt length |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `screenshots/ios/01-goal.png` | CONTROL EVERY PLAYER. ONE AT A TIME. + PLAY THE PASS, REWIND, RUN ONTO IT. THE LAST PLAYER SCORES. | D4 wordmark | The last player scores on a felt pitch with confetti, and the runs of his three earlier team-mates are drawn in chalk | 117 |
+| 2 | `screenshots/ios/02-pass.png` | FIRST, PLAY THE PASS | CONTROL THE 5 | The first player, a centre-back, aims a pass into space, with the aim line and the landing ring on the pitch | 108 |
+| 3 | `screenshots/ios/03-rewind.png` | REWIND. RUN ONTO YOUR OWN PASS | CONTROL THE 6 | A second player runs onto the pass while the first player replays his recorded part | 83 |
+| 4 | `screenshots/ios/04-defenders.png` | DEFENDERS REACT TO EVERY RUN | CONTROL THE 9 | The target man takes the ball in midfield while the defenders, who are never recorded, close in on him | 102 |
+| 5 | `screenshots/ios/05-shot.png` | THE LAST PLAYER SCORES | CONTROL THE 11 | The last player lines up a shot at goal, with the runs and passes of his three earlier team-mates drawn on the pitch | 116 |
+| 6 | `screenshots/ios/06-decoy.png` | DECOY RUNS DRAG DEFENDERS AWAY | CONTROL THE 9 | A decoy, the false nine, drops deep and drags a defender out of the back line while the ball is still at the back | 113 |
+| 7 | `screenshots/ios/07-career.png` | 60 FIXTURES. EIGHT SEASONS. | menu shown whole | Fixture list of ticket stubs with the stars earned, the next fixture flagged and the next season locked | 103 |
+| 8 | `screenshots/ios/08-practice.png` | LEARN IT IN FOUR SHORT DRILLS | DRILL 1 OF 4 | A practice drill: the coach explains how to aim a shot away from the goalkeeper | 79 |
+| 9 | `screenshots/ios/09-season.png` | FINISH A SEASON TO OPEN THE NEXT | menu shown whole | End of season report with a rosette, stars won, fixtures won and the season table | 81 |
+| 10 | `screenshots/ios/10-replay.png` | WATCH THE WHOLE MOVE BACK | FULL-TIME REPLAY | The full-time replay of the move, with the runs of all four players drawn on the pitch in chalk | 95 |
 
 ## How the counts were verified
 

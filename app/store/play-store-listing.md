@@ -194,20 +194,23 @@ screenshot script with a tablet entry in `STORES`.
 
 Screenshots in upload order, with the alt text to paste (Google's limit is 140 characters; the script checks it):
 
-| # | File | Caption on it | Alt text | Alt length |
-| --- | --- | --- | --- | --- |
-| 1 | `screenshots/android/01-goal.png` | CONTROL EVERY PLAYER. ONE AT A TIME. | The last player scores on a felt pitch with confetti, and the runs of his three earlier team-mates are drawn in chalk | 117 |
-| 2 | `screenshots/android/02-pass.png` | FIRST, PLAY THE PASS | The first player, a centre-back, aims a pass with the aim line and landing ring showing and the pass button held down | 117 |
-| 3 | `screenshots/android/03-rewind.png` | REWIND. NOW RUN ONTO IT | A second player runs onto the pass while the first player replays his recorded part | 83 |
-| 4 | `screenshots/android/04-defenders.png` | DEFENDERS REACT TO EVERY RUN | The target man takes the ball in midfield while the defenders, who are never recorded, close in on him | 102 |
-| 5 | `screenshots/android/05-decoy.png` | A DECOY NEVER TOUCHES THE BALL | A decoy, the false nine, drops deep and drags a defender out of the back line while the ball is still at the back | 113 |
-| 6 | `screenshots/android/06-offside.png` | MIND YOUR OWN OFFSIDE LINE | The offside line across the pitch while the third man waits level with it for a pass from his own earlier player | 112 |
-| 7 | `screenshots/android/07-replay.png` | WATCH THE WHOLE MOVE BACK | Result sheet with three stars, the score and the move time, over the full-time replay of the move | 97 |
-| 8 | `screenshots/android/08-career.png` | THREE STARS FOR A QUICK MOVE | Fixture list of ticket stubs with the stars earned, the next fixture flagged and the next season locked | 103 |
+| # | File | Caption on it | Under the pitch | Alt text | Alt length |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `screenshots/android/01-goal.png` | CONTROL EVERY PLAYER. ONE AT A TIME. + PLAY THE PASS, REWIND, RUN ONTO IT. THE LAST PLAYER SCORES. | D4 wordmark | The last player scores on a felt pitch with confetti, and the runs of his three earlier team-mates are drawn in chalk | 117 |
+| 2 | `screenshots/android/02-pass.png` | FIRST, PLAY THE PASS | CONTROL THE 5 | The first player, a centre-back, aims a pass into space, with the aim line and the landing ring on the pitch | 108 |
+| 3 | `screenshots/android/03-rewind.png` | REWIND. RUN ONTO YOUR OWN PASS | CONTROL THE 6 | A second player runs onto the pass while the first player replays his recorded part | 83 |
+| 4 | `screenshots/android/04-defenders.png` | DEFENDERS REACT TO EVERY RUN | CONTROL THE 9 | The target man takes the ball in midfield while the defenders, who are never recorded, close in on him | 102 |
+| 5 | `screenshots/android/05-shot.png` | THE LAST PLAYER SCORES | CONTROL THE 11 | The last player lines up a shot at goal, with the runs and passes of his three earlier team-mates drawn on the pitch | 116 |
+| 6 | `screenshots/android/06-decoy.png` | DECOY RUNS DRAG DEFENDERS AWAY | CONTROL THE 9 | A decoy, the false nine, drops deep and drags a defender out of the back line while the ball is still at the back | 113 |
+| 7 | `screenshots/android/07-career.png` | 60 FIXTURES. EIGHT SEASONS. | menu shown whole | Fixture list of ticket stubs with the stars earned, the next fixture flagged and the next season locked | 103 |
+| 8 | `screenshots/android/08-practice.png` | LEARN IT IN FOUR SHORT DRILLS | DRILL 1 OF 4 | A practice drill: the coach explains how to aim a shot away from the goalkeeper | 79 |
 
-Screenshots 1 to 4, 6 and 7 follow one move, fixture 47 "Third-man run" (hand-built); screenshot 5 is fixture 9
-"The dropping nine" (generated). Every plate carries the D4 wordmark in its top strip. Regenerate with
-`npm run screenshots` (`-- --sheet` for the contact sheets `screenshots/preview-android.png` and `preview-ios.png`).
+Design v2 (3 Dec 2026): plain ink captions on paper, the pitch full width and centred (measured; see
+`index.json`), the "CONTROL THE n" pill from the gameplay clips under it, no top bar and no PASS button. Screenshots 1
+to 5 follow one move, fixture 47 "Third-man run" (players 5, 6, 9, 11); screenshot 6 is fixture 9 "The dropping
+nine" (the 9 is the decoy). Why this order and these captions: `docs/marketing/2026-12-03-screenshot-redesign.md`.
+Regenerate with `npm run screenshots` (`-- --sheet` for the overview sheets `screenshots/preview-android.png` and
+`preview-ios.png`, which also show the set at search-result size).
 
 ## Data safety, content rating, target audience, ads
 
