@@ -1,0 +1,388 @@
+# Builds the signed Android App Bundle (.aab) for Google Play on GitHub's own runners. No Expo account, no EAS.
+#
+# Runs when:
+#   - something is pushed to the branch android-release, or
+#   - you press Run workflow (GitHub, Actions, "Android App Bundle (Play)", Run workflow).
+#
+# Signing (the UPLOAD key; Google re-signs for players under Play App Signing):
+#   - If the four repository secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
+#     ANDROID_KEY_PASSWORD exist, the bundle is signed with that keystore. This is the normal case after the first
+#     release (app/store/PLAY-RELEASE-STEPS.md, "Later releases").
+#   - If they do not exist (the very first build), the run creates a NEW upload keystore with a random password,
+#     signs with it, and uploads it ONLY encrypted (AES-256, key wrapped with the RSA public key in
+#     .github/signing/upload-key-recipient.pub.pem) as the artifact "upload-key-encrypted-<run>". Every such run makes
+#     a different key: the .aab you upload and the key you keep must come from the SAME run.
+#
+# Outputs (Actions run page, Artifacts): one-man-team-aab-<run> (the .aab and build-info.txt),
+# upload-key-encrypted-<run> (first build only), smoke-test-<run> (emulator screenshot, UI dump, logcat).
+name: Android App Bundle (Play)
+
+on:
+  push:
+    branches: [android-release]
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'versionCode (blank = android.versionCode in app/app.json). Must be higher than any build already in Play Console.'
+        required: false
+        default: ''
+      smoke_test:
+        description: 'Run the emulator smoke test after the build'
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-aab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: Build and sign the .aab
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    defaults:
+      run:
+        working-directory: app
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      # app.config.js drops the iOS dev-only keys for store profiles; set it so the config matches the EAS store build.
+      EAS_BUILD_PROFILE: production
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub's ubuntu runner ships a current Android SDK (ANDROID_HOME, licences accepted); Gradle fetches any
+      # missing platform, build-tools or NDK itself. (android-actions/setup-android@v3 pins older command-line tools
+      # that fail on today's runner.)
+      - name: Show the Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/ndk" 2>/dev/null | tr '\n' ' '
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make sure the embedded game is current
+        run: |
+          if node scripts/sync-game.js --check; then
+            echo "Embedded game is current."
+          else
+            echo "::warning::src/game-html.js was stale; rebuilding it for this build. Run npm run sync-game and commit the result."
+            npm run sync-game
+          fi
+          node tests/shell.test.js
+
+      - name: Version
+        id: version
+        env:
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const a = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            const input = (process.env.INPUT_VERSION_CODE || "").trim();
+            if (input) {
+              if (!/^[1-9][0-9]{0,8}$/.test(input)) { console.error("::error::version_code must be a positive whole number"); process.exit(1); }
+              a.expo.android.versionCode = Number(input);
+              fs.writeFileSync("app.json", JSON.stringify(a, null, 2) + "\n");
+            }
+            const out = "version_name=" + a.expo.version + "\nversion_code=" + a.expo.android.versionCode + "\n";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, out);
+            console.log(out);
+          '
+
+      - name: Generate the native Android project (expo prebuild)
+        run: npx expo prebuild -p android --clean --no-install
+
+      - name: Sign release builds with the upload key, not the debug key
+        run: node scripts/patch-release-signing.js android/app/build.gradle
+
+      - name: Prepare the upload key
+        id: key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYDIR="$RUNNER_TEMP/upload-key"
+          mkdir -p "$KEYDIR" && chmod 700 "$KEYDIR"
+          KS="$KEYDIR/upload-keystore.jks"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "Using the upload keystore from the repository secrets."
+            printf '%s' "$KS_B64" | base64 -d > "$KS"
+            echo "generated=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$KS_B64$KS_PASS$KEY_ALIAS$KEY_PASS" ]; then
+            echo "::error::Some of the four ANDROID_* signing secrets are set and some are not. Set all four (PLAY-RELEASE-STEPS.md, Later releases) or none."
+            exit 1
+          else
+            echo "::warning::No signing secrets: creating a NEW upload keystore for this run. Keep it (artifact upload-key-encrypted-${GITHUB_RUN_NUMBER}) if you upload this .aab."
+            KS_PASS="$(openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-40)"
+            KEY_PASS="$KS_PASS"   # PKCS12 keystores use one password for the store and the key
+            KEY_ALIAS=upload
+            echo "::add-mask::$KS_PASS"
+            keytool -genkeypair -v -storetype PKCS12 -keystore "$KS" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10950 \
+              -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=Ollywood Games, OU=One-Man Team, O=Ollywood Games" >/dev/null 2>&1
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "::add-mask::$KS_PASS"
+          echo "::add-mask::$KEY_PASS"
+          # The certificate fingerprint of the key we are about to sign with.
+          SHA=$(keytool -list -v -keystore "$KS" -storepass "$KS_PASS" -alias "$KEY_ALIAS" | awk '/SHA256:/{print $2; exit}')
+          [ -n "$SHA" ] || { echo "::error::Could not read the keystore (wrong password or alias?)"; exit 1; }
+          echo "Upload certificate SHA-256: $SHA"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "OMT_UPLOAD_STORE_FILE=$KS"
+            echo "OMT_UPLOAD_STORE_PASSWORD=$KS_PASS"
+            echo "OMT_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+            echo "OMT_UPLOAD_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the release bundle (./gradlew bundleRelease)
+        working-directory: app/android
+        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Verify signature, package, versions, target SDK and permissions
+        id: verify
+        env:
+          EXPECTED_SHA: ${{ steps.key.outputs.sha256 }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          ls -l "$AAB"
+
+          echo "== jarsigner -verify"
+          VERIFY=$(jarsigner -verify -verbose:summary -certs "$AAB" 2>&1 || true)
+          tail -15 <<< "$VERIFY"
+          grep -q "jar verified." <<< "$VERIFY" || { echo "::error::jarsigner did not verify the bundle"; exit 1; }
+
+          SIGNED_SHA=$(keytool -printcert -jarfile "$AAB" | awk '/SHA256:/{print $2; exit}')
+          DEBUG_SHA=$(keytool -list -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey | awk '/SHA256:/{print $2; exit}')
+          echo "Signed with certificate SHA-256: $SIGNED_SHA"
+          echo "Debug key SHA-256 (must differ):  $DEBUG_SHA"
+          [ "$SIGNED_SHA" = "$EXPECTED_SHA" ] || { echo "::error::The bundle is not signed with the upload key"; exit 1; }
+          [ "$SIGNED_SHA" != "$DEBUG_SHA" ] || { echo "::error::The bundle is signed with the DEBUG key"; exit 1; }
+
+          echo "== bundletool"
+          gh release download -R google/bundletool --pattern 'bundletool-all-*.jar' -O "$RUNNER_TEMP/bundletool.jar"
+          BT="java -jar $RUNNER_TEMP/bundletool.jar"
+          $BT version
+          x() { $BT dump manifest --bundle "$AAB" --xpath "$1" | tr -d '\r'; }
+          PKG=$(x /manifest/@package)
+          VC=$(x /manifest/@android:versionCode)
+          VN=$(x /manifest/@android:versionName)
+          MIN=$(x /manifest/uses-sdk/@android:minSdkVersion)
+          TGT=$(x /manifest/uses-sdk/@android:targetSdkVersion)
+          PERMS=$(x /manifest/uses-permission/@android:name | sort)
+          echo "package=$PKG versionCode=$VC versionName=$VN minSdk=$MIN targetSdk=$TGT"
+          echo "permissions:"; echo "$PERMS"
+          [ "$PKG" = "com.ollywoodgames.onemanteam" ] || { echo "::error::package is $PKG"; exit 1; }
+          [ "$VC" = "$VERSION_CODE" ] || { echo "::error::versionCode is $VC, expected $VERSION_CODE"; exit 1; }
+          [ "$VN" = "$VERSION_NAME" ] || { echo "::error::versionName is $VN, expected $VERSION_NAME"; exit 1; }
+          # Google Play: new apps and updates must target API 36 (Android 16) from 31 August 2026.
+          [ "$TGT" -ge 36 ] || { echo "::error::targetSdk $TGT is below Google Play's minimum (36)"; exit 1; }
+          ANDROID_PERMS=$(grep '^android\.permission\.' <<< "$PERMS" || true)
+          if [ "$ANDROID_PERMS" != "$(printf 'android.permission.INTERNET\nandroid.permission.VIBRATE')" ]; then
+            echo "::error::permissions must be exactly INTERNET and VIBRATE, found: $(echo $ANDROID_PERMS)"; exit 1
+          fi
+          OTHER=$(grep -v '^android\.permission\.' <<< "$PERMS" || true)
+          for p in $OTHER; do
+            # androidx.core adds the app's own signature-level permission for non-exported dynamic receivers; nothing else is allowed.
+            [ "$p" = "com.ollywoodgames.onemanteam.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" ] || { echo "::error::unexpected permission $p"; exit 1; }
+          done
+          if grep -q 'AD_ID' <<< "$PERMS"; then echo "::error::AD_ID permission present"; exit 1; fi
+
+          mkdir -p "$RUNNER_TEMP/out"
+          NAME="one-man-team-${VN}-${VC}.aab"
+          cp "$AAB" "$RUNNER_TEMP/out/$NAME"
+          {
+            echo "One-Man Team Android App Bundle"
+            echo "file:              $NAME"
+            echo "package:           $PKG"
+            echo "versionName:       $VN"
+            echo "versionCode:       $VC"
+            echo "minSdk:            $MIN"
+            echo "targetSdk:         $TGT"
+            echo "permissions:       $(echo $PERMS)"
+            echo "upload cert SHA-256: $SIGNED_SHA"
+            echo "built by:          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (run $GITHUB_RUN_NUMBER, commit $GITHUB_SHA)"
+          } > "$RUNNER_TEMP/out/build-info.txt"
+          sha256sum "$RUNNER_TEMP/out/$NAME" | tee -a "$RUNNER_TEMP/out/build-info.txt"
+          cat "$RUNNER_TEMP/out/build-info.txt"
+          echo "target_sdk=$TGT" >> "$GITHUB_OUTPUT"
+          echo "file=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the .aab
+        uses: actions/upload-artifact@v4
+        with:
+          name: one-man-team-aab-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Encrypt the new upload key (first build only)
+        if: steps.key.outputs.generated == 'true'
+        env:
+          SHA: ${{ steps.key.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          KEYDIR="$RUNNER_TEMP/upload-key"
+          ENC="$RUNNER_TEMP/upload-key-encrypted"
+          mkdir -p "$ENC"
+          {
+            echo "One-Man Team: Google Play UPLOAD key"
+            echo
+            echo "keystore file:      upload-keystore.jks (PKCS12)"
+            echo "key alias:          $OMT_UPLOAD_KEY_ALIAS"
+            echo "keystore password:  $OMT_UPLOAD_STORE_PASSWORD"
+            echo "key password:       $OMT_UPLOAD_KEY_PASSWORD"
+            echo "certificate SHA-256: $SHA"
+            echo "created by:         $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (run $GITHUB_RUN_NUMBER)"
+          } > "$KEYDIR/upload-key.txt"
+          tar -C "$KEYDIR" -cf "$KEYDIR/upload-key.tar" upload-keystore.jks upload-key.txt
+          # Hybrid encryption: a random AES-256 key encrypts the tar; RSA-OAEP (SHA-256) wraps that AES key.
+          openssl rand -hex 32 > "$KEYDIR/aes.key"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$KEYDIR/upload-key.tar" -out "$ENC/upload-key.tar.enc" -pass "file:$KEYDIR/aes.key"
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/.github/signing/upload-key-recipient.pub.pem" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 \
+            -in "$KEYDIR/aes.key" -out "$ENC/aes.key.enc"
+          cat > "$ENC/README.txt" <<EOF
+          Encrypted Google Play upload key for One-Man Team (run $GITHUB_RUN_NUMBER, certificate SHA-256 $SHA).
+          It matches ONLY the .aab from the same run. Decrypt with the RSA private key that pairs with
+          .github/signing/upload-key-recipient.pub.pem:
+            openssl pkeyutl -decrypt -inkey recipient-private.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 -in aes.key.enc -out aes.key
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in upload-key.tar.enc -out upload-key.tar -pass file:aes.key
+            tar -xf upload-key.tar
+          EOF
+          ls -l "$ENC"
+
+      - name: Upload the encrypted upload key (first build only)
+        if: steps.key.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: upload-key-encrypted-${{ github.run_number }}
+          path: ${{ runner.temp }}/upload-key-encrypted/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Summary
+        env:
+          SHA: ${{ steps.key.outputs.sha256 }}
+          GENERATED: ${{ steps.key.outputs.generated }}
+          FILE: ${{ steps.verify.outputs.file }}
+          VN: ${{ steps.version.outputs.version_name }}
+          VC: ${{ steps.version.outputs.version_code }}
+          TGT: ${{ steps.verify.outputs.target_sdk }}
+        run: |
+          {
+            echo "## One-Man Team $VN (versionCode $VC)"
+            echo
+            echo "- Bundle: \`$FILE\` in the artifact **one-man-team-aab-$GITHUB_RUN_NUMBER** (Artifacts, at the bottom of this page)"
+            echo "- targetSdk $TGT; permissions INTERNET and VIBRATE only"
+            echo "- Upload certificate SHA-256: \`$SHA\`"
+            if [ "$GENERATED" = "true" ]; then
+              echo "- **New upload key created in this run.** It is in **upload-key-encrypted-$GITHUB_RUN_NUMBER**, encrypted. Upload only the .aab from this same run, and keep this key: every later update must be signed with it."
+            else
+              echo "- Signed with the upload key from the repository secrets."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove key material from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/upload-key"
+
+  smoke:
+    name: Emulator smoke test
+    needs: bundle
+    if: github.event_name == 'push' || inputs.smoke_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download the .aab
+        uses: actions/download-artifact@v4
+        with:
+          name: one-man-team-aab-${{ github.run_number }}
+          path: aab
+
+      - name: Build a universal APK from the .aab (bundletool)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download -R google/bundletool --pattern 'bundletool-all-*.jar' -O "$RUNNER_TEMP/bundletool.jar"
+          # A throwaway key for the test APK only; the Play bundle itself is untouched.
+          keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/test.jks" -alias test -keyalg RSA -keysize 2048 \
+            -validity 30 -storepass testtest -keypass testtest -dname "CN=smoke test" >/dev/null 2>&1
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle aab/*.aab --output "$RUNNER_TEMP/app.apks" --mode universal \
+            --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:testtest --ks-key-alias test --key-pass pass:testtest
+          unzip -o "$RUNNER_TEMP/app.apks" universal.apk -d "$RUNNER_TEMP"
+          ls -l "$RUNNER_TEMP/universal.apk"
+          echo "APK=$RUNNER_TEMP/universal.apk" >> "$GITHUB_ENV"
+
+      - name: Install OCR (fallback check)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/android-smoke-test.sh "$APK" smoke
+
+      - name: Upload the screenshot and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-${{ github.run_number }}
+          path: smoke/
+          if-no-files-found: warn
+          retention-days: 30

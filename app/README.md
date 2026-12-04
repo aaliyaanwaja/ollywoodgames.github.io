@@ -10,8 +10,9 @@ No navigation library, no state library. The whole shell is `App.tsx` plus four 
 
 Store paperwork lives in `store/`: `PLAY-RELEASE-STEPS.md` (the first Google Play release, step by step),
 `play-console-answers.md` (every Play Console answer), `release-checklist.md` (both stores, first written 21 Nov),
-`app-store-listing.md`, `play-store-listing.md`, the graphics and `screenshots/`. Android builds for Play run from
-GitHub Actions (`.github/workflows/android-build.yml`).
+`app-store-listing.md`, `play-store-listing.md`, the graphics and `screenshots/`. Android builds for Play run on
+GitHub's own runners (`.github/workflows/android-aab.yml`, no Expo account needed); the EAS workflow
+(`.github/workflows/android-build.yml`) is kept as an optional alternative.
 
 ---
 
@@ -133,29 +134,49 @@ npm start -- --tunnel                                  # then open the dev build
 In a development build, the Android WebView can be inspected from desktop Chrome at `chrome://inspect`, and the
 iOS one from Safari's Develop menu on a Mac (iOS 16.4 or later).
 
-## To a production AAB and Google Play
+## To a production AAB and Google Play (GitHub Actions, no Expo account)
 
-```bash
-npm run sync-game && npm run check
-git add -A && git commit -m "Release 1.0.0 (1)"        # EAS builds what is committed
-eas build --profile production --platform android      # produces a signed .aab
-```
+The store `.aab` is built by `.github/workflows/android-aab.yml` ("Android App Bundle (Play)") on GitHub's Ubuntu
+runner: `npm ci`, the `sync-game` check, `expo prebuild -p android --clean`, `scripts/patch-release-signing.js`
+(the template signs release builds with the debug key; the patch makes them use the upload key and fails if it is
+missing), `./gradlew :app:bundleRelease`, then checks. A second job turns the bundle into a universal APK with
+bundletool, runs it on an Android emulator (API 34, x86_64) and saves a screenshot. Every step is in
+`store/PLAY-RELEASE-STEPS.md`, parts B and C.
 
-- **First release:** download the `.aab` from the build page and upload it by hand in Play Console (Testing, then
-  Internal testing, then Create new release). Google requires the first upload of a new app to be manual.
-- **Later releases:** `eas submit --profile production --platform android` sends the latest build to the internal
-  track as a draft. It needs a Google service-account key, which `eas submit` walks you through once. Never commit
-  that key (`.gitignore` already excludes `google-service-account*.json`).
-- **versionCode is raised by EAS** on every production build (`appVersionSource: "remote"`, `autoIncrement: true`),
-  so Play never sees a repeat, including for builds started from GitHub Actions (`.github/workflows/android-build.yml`;
-  setup in `store/PLAY-RELEASE-STEPS.md`, part B). `version` ("1.0.0") is the label players see; change it when you
-  like, and keep `package.json` in step (a test checks they match).
+- **Start a build:** push to the branch `android-release` (`git push origin HEAD:android-release`), or GitHub,
+  Actions, "Android App Bundle (Play)", Run workflow (optional versionCode box, optional smoke test).
+- **Get the files:** the run page, Artifacts: `one-man-team-aab-<run>` (the `.aab` and `build-info.txt`),
+  `smoke-test-<run>` (screenshot, UI dump, logcat) and, on a first build, `upload-key-encrypted-<run>`.
+- **Checks that stop the build:** `jarsigner -verify`; the signing certificate is the upload key and not the debug
+  key; package `com.ollywoodgames.onemanteam`; versionCode and versionName as configured; targetSdk at least 36
+  (Google Play's minimum for new apps and updates from 31 August 2026); permissions exactly `INTERNET` and
+  `VIBRATE` (plus androidx's app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), no `AD_ID`.
+- **Versions:** versionName is `version` in `app.json`; versionCode is `android.versionCode` in `app.json` unless a
+  number is typed in Run workflow. Raise it for every upload; Play refuses a repeat. Keep `package.json`'s
+  `version` in step with `app.json` (a test checks they match).
 
-Signing: EAS generates the Android keystore once (`eas credentials -p android`, or the first interactive build) and
-keeps it on its servers; builds from GitHub Actions need it to exist first, because EAS cannot create one in
-`--non-interactive` mode. In
-Play Console accept Play App Signing (the default). You then never handle a key file. To keep your own backup, run
-`eas credentials` and download the keystore to somewhere safe that is not this repository.
+Signing (upload key; Google holds the app signing key under Play App Signing):
+
+- With the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+  `ANDROID_KEY_PASSWORD` set, every build signs with that keystore. How to add them: `store/PLAY-RELEASE-STEPS.md`,
+  step 42.
+- Without them, the run creates a new upload keystore with a random password and uploads it only encrypted (AES-256
+  with the key wrapped by RSA-OAEP for `.github/signing/upload-key-recipient.pub.pem`; the matching private key is
+  not in the repository). That is how the first release's key was made. Each such run makes a different key, so
+  only ever upload the `.aab` from the run whose key you kept, and add the secrets before the second build.
+- Never commit the keystore, its passwords or the private key. `.gitignore` excludes `*.jks`, `*.keystore` and
+  `*.pem` under `app/`.
+- First upload: by hand in Play Console (Internal testing, Create new release), accepting Play App Signing. Google
+  requires the first upload of a new app to be manual.
+
+### Optional: building with EAS instead
+
+The earlier route still works if you ever want it: `eas build --profile production --platform android` locally, or
+`.github/workflows/android-build.yml` (needs an `EXPO_TOKEN` secret, `eas init` and a keystore on EAS). EAS keeps
+its own versionCode counter (`appVersionSource: "remote"`) and its own keystore. **Before using EAS for this app,
+upload the GitHub-made upload key to EAS** (`eas credentials -p android`, "Upload a keystore"), because Play only
+accepts bundles signed with the upload key it already has. `eas submit` (Google service-account key, never
+committed; `.gitignore` excludes `google-service-account*.json`) can then send builds to the internal track.
 
 ---
 
@@ -168,9 +189,9 @@ App Privacy, export compliance) are in that checklist and in `store/app-store-li
 | # | Decision | Where it goes | Notes |
 | --- | --- | --- | --- |
 | 1 | **Package name** | `app.json` `android.package` | Permanent. See the top of this file. |
-| 2 | Expo account and EAS project | `eas login`, `eas init` | Use the account your other games build under, so the credentials sit together. |
-| 3 | Signing | Automatic | Let EAS generate the keystore; accept Play App Signing. |
-| 4 | Play Console app | Play Console, Create app | Type Game; Free or Paid is the owner's decision (Free cannot be changed to Paid later). Listing text is in `store/play-store-listing.md`; every answer in `store/play-console-answers.md`; the order of work in `store/PLAY-RELEASE-STEPS.md`. |
+| 2 | Build | GitHub Actions, "Android App Bundle (Play)" | No Expo account needed; see "To a production AAB and Google Play". |
+| 3 | Signing | Upload key made by the first GitHub build | Keep it safe; add it as four repository secrets before the second build; accept Play App Signing. |
+| 4 | Play Console app | Play Console, Create app | Type Game; Free (decided 4 Dec 2026; Free cannot be changed to Paid later); v1.0.0 has no ads and no in-app purchases, which come in a later version. Listing text is in `store/play-store-listing.md`; every answer in `store/play-console-answers.md`; the order of work in `store/PLAY-RELEASE-STEPS.md`. |
 | 5 | Privacy policy URL | Play Console, App content | `https://onemanteam.app/privacy.html`. The game's Options screen links to the same page. Check that the page is live and describes this game. |
 | 6 | Data safety form | Play Console, App content | Answers for this build are below. |
 | 7 | Content rating | Play Console, App content | IARC questionnaire: no violence, no sexual content, no bad language, no gambling, no user-to-user communication, no location sharing, no purchases. See the expectations in the listing document. |
@@ -519,7 +540,7 @@ ships no `docs/` folder) and its native code (`apple/RNCWebViewImpl.m`). **None 
 | Inline playback | `allowsInlineMediaPlayback`, AirPlay and picture-in-picture off | There is no video today; this stops any future media element from taking over the screen. |
 | Silent switch | left alone | Web Audio in WKWebView follows the ring/silent switch. `ignoreSilentHardwareSwitch` (a hidden looping audio element) is not used: a game that plays through silent mode gets complaints. |
 | Bounce and overscroll | `bounces={false}`, `scrollEnabled={false}`, `pullToRefreshEnabled={false}`, plus `SHELL_CSS` for inner lists | The page is a fixed layout; nothing should rubber-band. |
-| Text selection, callouts, link previews | `textInteractionEnabled={false}` (iOS 14.5+; the minimum here is 16.4), `allowsLinkPreview={false}`, `dataDetectorTypes="none"`, and the page-side `contextmenu`/`selectstart` cancel | `dataDetectorTypes` defaults to turning phone-number-like text into links. |
+| Text selection, callouts, link previews | `textInteractionEnabled={false}` (iOS 14.5+; the minimum here is 16.4), `allowsLinkPreview={false}`, `dataDetectorTypes={['none']}` (an array: a plain string crashes the Android release build at launch), and the page-side `contextmenu`/`selectstart` cancel | `dataDetectorTypes` defaults to turning phone-number-like text into links. |
 | **`menuItems` must not be set** | not set | Passing even an empty list makes the library add a 0.4-second long-press recogniser with `cancelsTouchesInView`, which would cancel hold-to-aim. |
 | Safe area (notch, Dynamic Island, home indicator) | `contentInsetAdjustmentBehavior="never"`, `automaticallyAdjustContentInsets={false}`; insets measured by react-native-safe-area-context and written over `--st/--sb/--sl/--sr` | The web view runs edge to edge and the page pads itself. On iOS the page's own `env(safe-area-inset-*)` should give the same numbers; the native ones win so both platforms take one path. |
 | Swipe-back | `allowsBackForwardNavigationGestures={false}` | Also the library's default. There is no navigation controller, so the system has no back swipe either. |
@@ -693,9 +714,18 @@ Verified:
 | `npm run check-listing` | Every counted text within its limit. It also reports that the game loads 44 fixtures while the listings say 60. |
 | `npm run screenshots` | 8 Android and 10 iOS images written and looked at one by one. |
 
+Verified on GitHub Actions on 4 December 2026 (`.github/workflows/android-aab.yml`, run 6, commit 028f7c0):
+
+| Check | Result |
+| --- | --- |
+| `./gradlew :app:bundleRelease` | Built `one-man-team-1.0.0-1.aab` (about 47 MB, four ABIs) on ubuntu-latest with JDK 17. |
+| Signature | `jarsigner -verify`: verified. Signed with the upload key (SHA-256 `A9:65:49:F3:33:A2:BA:B5:C8:6B:F4:82:9E:55:F0:02:7D:D4:4C:86:FA:35:88:6C:64:45:81:F6:69:0A:A3:7E`), not the debug key. |
+| bundletool 1.18.3 `dump manifest` | package `com.ollywoodgames.onemanteam`, versionCode 1, versionName 1.0.0, minSdk 24, targetSdk 36; permissions `INTERNET`, `VIBRATE` and androidx's app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; no `AD_ID`. |
+| Emulator (API 34, x86_64, WebView 113) | Universal APK installed and launched; the programme cover was on screen ("One-Man Team", "KICK OFF The coach talks you through move one"); no crash. The first attempt crashed at launch (`dataDetectorTypes="none"`, fixed in `App.tsx`). |
+
 Not verified:
 
-- **No APK, AAB or IPA was built. The app has never run on Android or on iOS.**
+- **No IPA was built. The Android build has run only on an emulator, never on a phone; nothing has run on iOS.**
 - Everything in the two real-device checklists. For iOS in particular: that sound starts on the first touch; that
   WebKit gives the page a working `localStorage` and secure context at the `.invalid` base URL; that nothing
   bounces; that hold-to-aim is never cancelled; safe-area insets; the backgrounding path; the timed Taptic

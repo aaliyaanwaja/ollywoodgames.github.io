@@ -1,3 +1,7 @@
+# OPTIONAL. The normal route is .github/workflows/android-aab.yml ("Android App Bundle (Play)"), which builds and
+# signs the .aab on GitHub's own runners with no Expo account. Keep this one only if you move to EAS; before using it,
+# upload the existing upload key to EAS (eas credentials -p android), or Play will refuse the bundle.
+#
 # Builds the signed Android App Bundle (.aab) for Google Play on Expo's servers (EAS Build).
 #
 # Run it by hand: GitHub, Actions, "Android build (Play)", Run workflow. Nothing runs on a push.
@@ -9,7 +13,7 @@
 # Signing keys never touch GitHub: EAS keeps the keystore (credentialsSource "remote" in app/eas.json) and raises
 # versionCode on every production build (appVersionSource "remote", autoIncrement true).
 # The finished .aab is downloaded from the build page on expo.dev; this run prints the link in its summary.
-name: Android build (Play)
+name: Android build (Play, optional EAS route)
 
 on:
   workflow_dispatch:

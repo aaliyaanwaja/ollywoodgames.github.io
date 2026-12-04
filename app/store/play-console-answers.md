@@ -30,7 +30,7 @@ What the build contains, for reference (checked by `npm run check-native` on 3 D
 | App name | `One-Man Team: Football Puzzle` |
 | Default language | English (United Kingdom), en-GB |
 | App or game | **Game** |
-| Free or paid | **Owner decision. Cannot be changed from Free to Paid later.** Free still allows adverts or purchases to be added later; Paid means an upfront price and can later become Free. Monetisation is not decided, so decide this before creating the app. If unsure, Free keeps more options open (adverts or purchases can still come later), but it rules out ever charging upfront. |
+| Free or paid | **Free** (decided 4 Dec 2026). Cannot be changed from Free to Paid later. Version 1.0.0 has no adverts and no in-app purchases; both are planned for a later version, which must update the Ads, Data safety, Advertising ID and in-app product answers in the same release. |
 | Declarations | Tick that the app meets the Developer Programme Policies and that you accept US export laws. |
 
 ## 2. App access
@@ -45,7 +45,7 @@ tap the title 'One-Man Team' on the fixture list seven times.")
 
 **"No, my app does not contain ads."**
 
-True for this build: no advert SDK, no house adverts, no sponsored content. **Changes if** adverts are added: answer
+True for this build (1.0.0): no advert SDK, no house adverts, no sponsored content. Adverts are planned for a later version. **Changes if** adverts are added: answer
 Yes in the same release (and redo Data safety, the Advertising ID declaration and the privacy policy).
 
 ## 4. Advertising ID

@@ -182,7 +182,9 @@ function Game() {
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
         automaticallyAdjustsScrollIndicatorInsets={false}
-        dataDetectorTypes="none"
+        // An array, not the string "none": iOS wraps a string itself, but on Android the prop goes straight to the
+        // generated view-manager delegate, which casts it to ReadableArray and crashes the release build at launch.
+        dataDetectorTypes={['none']}
         pullToRefreshEnabled={false}
         directionalLockEnabled
         sharedCookiesEnabled={false}
