@@ -71,8 +71,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub's ubuntu runner ships a current Android SDK (ANDROID_HOME, licences accepted); Gradle fetches any
+      # missing platform, build-tools or NDK itself. (android-actions/setup-android@v3 pins older command-line tools
+      # that fail on today's runner.)
+      - name: Show the Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/ndk" 2>/dev/null | tr '\n' ' '
 
       - name: Install dependencies
         run: npm ci
