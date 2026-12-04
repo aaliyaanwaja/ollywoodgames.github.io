@@ -40,7 +40,7 @@ Each fixture is the one goal that changes the result. `score` is the score befor
 | 4 | Netherwick Albion | The other club at the bottom. Decent people in the same hole. | royal, chalk |
 | 5 | Marl Pit Rovers | Village side with a pitch that drains only in theory. | plum, sky |
 | 6 | Cobble Street Social | A social club's team. Organised, because the steward is. | ink, lilac |
-| 7, 19 | Repeatersbury Victoria | The rival from the other end of the High Street. Older, smarter kit, bigger shed. | purple, silver |
+| 7, 19 | Wunnoff Rovers | The rival from the next town down the road. Everything at Wunnoff happens once, in a straight line: no second chances. Older, smarter kit, bigger shed. | purple, silver |
 | 8 | Crannock Dairies | Works side, early risers, fit for it. | silver, ink |
 | 9 | Staunchley Rangers | Never score many. Never concede many either. | royal, pink |
 | 10 | Lower Hexby | A hamlet that fields eleven every week by some arithmetic of its own. | brown, sky |
@@ -81,7 +81,7 @@ Each fixture is the one goal that changes the result. `score` is the score befor
 | 60 | Winterlea Amateurs | The best-known amateur club in the country. Claret and lilac. The final. | claret, lilac |
 
 Returning clubs keep their kit and their character: Monk's Hollin (22), Tindle Moor Welfare (24), Wrenfield Colts (26, promoted a year
-after us), Scarrow Vale (28), Quillham Athletic (30), Brackenfold United (32, 43, still conceding very little), Repeatersbury Victoria (39,
+after us), Scarrow Vale (28), Quillham Athletic (30), Brackenfold United (32, 43, still conceding very little), Wunnoff Rovers (39,
 who signed the petition and then picked a strong side) and Eastmere Harriers (46, navy, now as equals).
 
 ## Naming rules
