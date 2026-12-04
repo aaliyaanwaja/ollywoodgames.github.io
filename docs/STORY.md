@@ -23,10 +23,10 @@ A level's move can change without touching the story. This page is what keeps ne
 | 1. Bottom of the League | 1-4 | Division Four, matchdays 19-22 | No wins since August and four games left. The bottom club must apply for re-election. A first win, a second, a late point, then bottom against second bottom on the last Sunday. |
 | 2. The Promotion Race | 5-12 | Division Four, the following season | The same division with the table the right way up. Two go up. It includes the first derby and ends away to the champions needing a goal in stoppage time. |
 | 3. The County Cup | 13-20 | County Cup, as a Division Three club | Round by round: first round, second, a third-round tie rescued late, the replay in the rain, fourth round, quarter-final, the derby again as a semi-final in extra time, and a final won or lost in the 94th minute. |
-| 4. Chasing Scarrow Vale | 21-28 | Division Three, matchdays 1-26 | One title. Scarrow Vale, the old Division Four champions, lead from August. Four points behind at halfway, level after matchday 24, and on the last day away to them a draw wins the league on goal difference. At 0-1 it is not a draw. |
+| 4. Chasing Noon Vale | 21-28 | Division Three, matchdays 1-26 | One title. Noon Vale, the old Division Four champions, lead from August. Four points behind at halfway, level after matchday 24, and on the last day away to them a draw wins the league on goal difference. At 0-1 it is not a draw. |
 | 5. The Step Up | 29-36 | Division Two, matchdays 1-29 | The first year a level higher. Grounds with stands, sides that keep the ball, and three go down. A first point, a first win, no win from October to the new year, a meeting of fourth and fifth bottom, and safety with a Sunday to spare. |
-| 6. Notice to Quit | 37-44 | Division Two, matchdays 1-30 | The council wants the Rec for houses. A petition on the tea hut, a surveyor on the pitch, a hearing in May. Meanwhile the side is top at Christmas, loses the lead to Marrowby Railway, and meets them on the last day: one goes up, and the council votes on the Monday. |
-| 7. Top of the League | 45-52 | Division One, matchdays 1-29 | The Rec stays, by six votes to five. Season one the other way up: top since New Year, so every visitor defends. Thistlewick Town, the old cup final opponents, are the other half of the race. It is settled at their ground, first at second, a point apart, with a game to spare. |
+| 6. Notice to Quit | 37-44 | Division Two, matchdays 1-30 | The council wants the Rec for houses. A petition on the tea hut, a surveyor on the pitch, a hearing in May. Meanwhile the side is top at Christmas, loses the lead to Morrowby Railway, and meets them on the last day: one goes up, and the council votes on the Monday. |
+| 7. Top of the League | 45-52 | Division One, matchdays 1-29 | The Rec stays, by six votes to five. Season one the other way up: top since New Year, so every visitor defends. Templey Town, the old cup final opponents, are the other half of the race. It is settled at their ground, first at second, a point apart, with a game to spare. |
 | 8. The Amateur Cup | 53-60 | Amateur Cup, national | Eight rounds from 256 clubs, no replays: a home draw, a five-hour coach trip, a fen, extra time against six-times winners, a record gate at the Rec, a quarter-final, a semi-final on a borrowed league ground, and the final at the national ground, 3-3 in the 119th minute. Fixture 60 is the end of the career. |
 
 Each fixture is the one goal that changes the result. `score` is the score before that goal, as "us-them".
@@ -34,55 +34,55 @@ Each fixture is the one goal that changes the result. `score` is the score befor
 ## Opponents
 | Level | Opponent | One line | Kit (deck, shirt) |
 | --- | --- | --- | --- |
-| 1 | Pellow's Bakery | Works side. Play in flour colours, bring their own buns. | brown, chalk |
-| 2 | Tolbury Dynamo | Named in a fit of ambition in the seventies. Mid-table ever since. | ink, sky |
-| 3 | Old Corvians | Old boys of a grammar school that is now flats. | black, pink |
-| 4 | Netherwick Albion | The other club at the bottom. Decent people in the same hole. | royal, chalk |
-| 5 | Marl Pit Rovers | Village side with a pitch that drains only in theory. | plum, sky |
-| 6 | Cobble Street Social | A social club's team. Organised, because the steward is. | ink, lilac |
-| 7, 19 | Wunnoff Rovers | The rival from the next town down the road. Everything at Wunnoff happens once, in a straight line: no second chances. Older, smarter kit, bigger shed. | purple, silver |
-| 8 | Crannock Dairies | Works side, early risers, fit for it. | silver, ink |
-| 9 | Staunchley Rangers | Never score many. Never concede many either. | royal, pink |
-| 10 | Lower Hexby | A hamlet that fields eleven every week by some arithmetic of its own. | brown, sky |
-| 11 | Wrenfield Colts | Young, quick, third in the table and after second. | black, lilac |
-| 12 | Scarrow Vale | The champions. Won it with a week to spare. | claret, sky |
-| 13 | Monk's Hollin | Village side, same division as us. A fair first-round draw. | lilac, ink |
-| 14 | Tindle Moor Welfare | Miners' welfare club. The pit has gone; the tackling has not. | brown, chalk |
-| 15, 16 | Eastmere Harriers | Two divisions up. Navy at home; the pink change kit for the replay at ours. | ink, silver / pink, ink |
-| 17 | Quillham Athletic | A long coach trip. Tidy side, tidy ground. | plum, chalk |
-| 18 | Brackenfold United | Had not conceded in the competition before the quarter-final. | black, sky |
-| 20, 48, 52 | Thistlewick Town | The county's big club. Cup holders in season 3, and the other side of the Division One title race in season 7. | sky, ink |
-| 21 | Greaveley Glassworks | Works side. The first visitors to see "County Cup holders" on the gate. | claret, chalk |
-| 23 | Nabthorpe Rovers | Awkward, away, and ahead until the 86th minute. | royal, silver |
-| 25 | Loomgate Mechanics | A mechanics' institute side. Came to the Rec in a frost. | petrol, pink |
-| 27 | Oxbeck St Jude's | Church side. Kick off after the service. | chalk, purple |
-| 29, 40 | Cudderston Borough | Our first Division Two opponents. Their ground has a stand. | ink, pink |
-| 31 | Pinderfold Athletic | Keep the ball all afternoon. | silver, royal |
-| 33, 44 | Marrowby Railway | Railway works side. Beat us in the bad winter of season 5; the title rival on the last day of season 6. | claret, silver |
-| 34 | Wetherlow Wanderers | In the same trouble as us in season 5. | sky, purple |
-| 35 | Stoopley End | Send everyone forward, always. | brown, lilac |
-| 36 | Quernside United | The side we beat to stay up. | slate, chalk |
-| 37 | Sallowby Institute | Visitors on the day the notice went up on the gate. | royal, lilac |
-| 38 | Rudlock Brickworks | Works side. Signed the petition to a man. | brown, pink |
-| 41 | Uffwell Old Boys | Old boys' side. The surveyor watched the second half. | purple, pink |
-| 42 | Aldergrave Welfare | Welfare club. Led until stoppage time. | plum, lilac |
-| 45 | Mossgrave Casuals | Our first Division One opponents, the week the Rec was saved. | royal, sky |
-| 47 | Eldergate Amateurs | Scored early and defended the rest. | plum, pink |
-| 49 | Yarlow Bridge | Came for a goalless draw and very nearly took one home. | brown, silver |
-| 50 | Wimberfold Olympic | Two visits to our half, two goals. | chalk, royal |
-| 51 | Varnley Park | The last side to sit deep at the Rec before the decider. | purple, lilac |
-| 53 | Coldrake Welfare | A colliery welfare side from the north. Our first national tie. | black, silver |
-| 54 | Saltern Quay Dockers | Dock workers' side, five hours away by coach. | petrol, chalk |
-| 55 | Sedgeholme Fen | Fen village. Flat pitch, steady wind. | plum, silver |
-| 56 | Old Athelstonians | Old boys' club. Six times winners, none of them lately. | pink, black |
-| 57 | Polvessa Mariners | A harbour side from the far south-west. Drew the record gate at the Rec. | chalk, plum |
-| 58 | Limeburn Gasworks | Works side from a big city. | purple, sky |
-| 59 | Stannerby Steelworks | Works side. The semi-final, on a borrowed league ground. | claret, pink |
-| 60 | Winterlea Amateurs | The best-known amateur club in the country. Claret and lilac. The final. | claret, lilac |
+| 1 | Pendulum Bakery | Works side. Play in flour colours, bring their own buns. | brown, chalk |
+| 2 | Tickbury Dynamo | Named in a fit of ambition in the seventies. Mid-table ever since. | ink, sky |
+| 3 | Old Chronians | Old boys of a grammar school that is now flats. | black, pink |
+| 4 | Latewick Albion | The other club at the bottom. Decent people in the same hole. | royal, chalk |
+| 5 | Hourpit Rovers | Village side with a pitch that drains only in theory. | plum, sky |
+| 6 | Clock Street Social | A social club's team. Organised, because the steward is. | ink, lilac |
+| 7, 19 | Wantsof Rovers | The rival from the next town down the road. Everything at Wantsof happens once, in a straight line: no second chances. Older, smarter kit, bigger shed. | purple, silver |
+| 8 | Dawnley Dairies | Works side, early risers, fit for it. | silver, ink |
+| 9 | Stillby Rangers | Never score many. Never concede many either. | royal, pink |
+| 10 | Lower Hourby | A hamlet that fields eleven every week by some arithmetic of its own. | brown, sky |
+| 11 | Springtide Colts | Young, quick, third in the table and after second. | black, lilac |
+| 12 | Noon Vale | The champions. Won it with a week to spare. | claret, sky |
+| 13 | Matins Hollin | Village side, same division as us. A fair first-round draw. | lilac, ink |
+| 14 | Tidemoor Welfare | Miners' welfare club. The pit has gone; the tackling has not. | brown, chalk |
+| 15, 16 | Dawnmere Harriers | Two divisions up. Navy at home; the pink change kit for the replay at ours. | ink, silver / pink, ink |
+| 17 | Quarterham Athletic | A long coach trip. Tidy side, tidy ground. | plum, chalk |
+| 18 | Clockenfold United | Had not conceded in the competition before the quarter-final. | black, sky |
+| 20, 48, 52 | Templey Town | The county's big club. Cup holders in season 3, and the other side of the Division One title race in season 7. | sky, ink |
+| 21 | Sandby Glassworks | Works side. The first visitors to see "County Cup holders" on the gate. | claret, chalk |
+| 23 | Latethorpe Rovers | Awkward, away, and ahead until the 86th minute. | royal, silver |
+| 25 | Clockgate Mechanics | A mechanics' institute side. Came to the Rec in a frost. | petrol, pink |
+| 27 | Chimebeck St Jude's | Church side. Kick off after the service. | chalk, purple |
+| 29, 40 | Calendon Borough | Our first Division Two opponents. Their ground has a stand. | ink, pink |
+| 31 | Dialfold Athletic | Keep the ball all afternoon. | silver, royal |
+| 33, 44 | Morrowby Railway | Railway works side. Beat us in the bad winter of season 5; the title rival on the last day of season 6. | claret, silver |
+| 34 | Ebbley Wanderers | In the same trouble as us in season 5. | sky, purple |
+| 35 | Hasteley End | Send everyone forward, always. | brown, lilac |
+| 36 | Quartzside United | The side we beat to stay up. | slate, chalk |
+| 37 | Shadowby Institute | Visitors on the day the notice went up on the gate. | royal, lilac |
+| 38 | Hourlock Clockworks | Works side. Signed the petition to a man. | brown, pink |
+| 41 | Yorewell Old Boys | Old boys' side. The surveyor watched the second half. | purple, pink |
+| 42 | Addedwell Welfare | Welfare club. Led until stoppage time. | plum, lilac |
+| 45 | Momentley Casuals | Our first Division One opponents, the week the Rec was saved. | royal, sky |
+| 47 | Earlygate Amateurs | Scored early and defended the rest. | plum, pink |
+| 49 | Yearlow Bridge | Came for a goalless draw and very nearly took one home. | brown, silver |
+| 50 | Leapfold Olympic | Two visits to our half, two goals. | chalk, royal |
+| 51 | Vesperley Park | The last side to sit deep at the Rec before the decider. | purple, lilac |
+| 53 | Nightrake Welfare | A colliery welfare side from the north. Our first national tie. | black, silver |
+| 54 | Hightide Quay Dockers | Dock workers' side, five hours away by coach. | petrol, chalk |
+| 55 | Stillholme Fen | Fen village. Flat pitch, steady wind. | plum, silver |
+| 56 | Old Antiquarians | Old boys' club. Six times winners, none of them lately. | pink, black |
+| 57 | Poltide Mariners | A harbour side from the far south-west. Drew the record gate at the Rec. | chalk, plum |
+| 58 | Timeburn Gasworks | Works side from a big city. | purple, sky |
+| 59 | Secondby Steelworks | Works side. The semi-final, on a borrowed league ground. | claret, pink |
+| 60 | Everlea Amateurs | The best-known amateur club in the country. Claret and lilac. The final. | claret, lilac |
 
-Returning clubs keep their kit and their character: Monk's Hollin (22), Tindle Moor Welfare (24), Wrenfield Colts (26, promoted a year
-after us), Scarrow Vale (28), Quillham Athletic (30), Brackenfold United (32, 43, still conceding very little), Wunnoff Rovers (39,
-who signed the petition and then picked a strong side) and Eastmere Harriers (46, navy, now as equals).
+Returning clubs keep their kit and their character: Matins Hollin (22), Tidemoor Welfare (24), Springtide Colts (26, promoted a year
+after us), Noon Vale (28), Quarterham Athletic (30), Clockenfold United (32, 43, still conceding very little), Wantsof Rovers (39,
+who signed the petition and then picked a strong side) and Dawnmere Harriers (46, navy, now as equals).
 
 ## Naming rules
 - Everything is invented: clubs, towns, competitions. No real club, league, cup, sponsor, player or manager, and nothing
@@ -116,9 +116,9 @@ who signed the petition and then picked a strong side) and Eastmere Harriers (46
 - A kit is one dark and one light colour, either way round. Slate and petrol (added for seasons 4-8) are the two closest in tone to
   the felt: pair them with pink or chalk only. Petrol with silver and slate with pink were tried on the pitch and read weakly.
 - Claret is never a shirt colour: on a small figure it sits too near our tomato.
-- New clubs get a pairing no other club has. The one shared kit is the oldest: Pellow's Bakery and Tindle Moor Welfare, brown and chalk.
+- New clubs get a pairing no other club has. The one shared kit is the oldest: Pendulum Bakery and Tidemoor Welfare, brown and chalk.
 - No near-white with near-black (chalk with black or ink), for either side: on the pitch those defenders read as the ball
-  (design team, Nov 2026; fixtures 41, 57 and 60 were changed for it). Polvessa's chalk and plum is Quillham's pair the
+  (design team, Nov 2026; fixtures 41, 57 and 60 were changed for it). Poltide's chalk and plum is Quarterham's pair the
   other way round, the one other shared pairing: the palette has no unused dark-and-light pair left.
 - Mustard is for goalkeepers only. On the pitch it is the colour of the live player's ring.
 - `gk` must differ from both outfield kits: mustard by default, sky or lilac when variety helps.
