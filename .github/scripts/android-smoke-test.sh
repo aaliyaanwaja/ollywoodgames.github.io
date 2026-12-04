@@ -21,6 +21,31 @@ adb shell getprop ro.build.version.release
 adb shell getprop ro.build.version.sdk
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
 
+# Emulator noise: a slow first boot often leaves an "isn't responding" dialog (usually the launcher) on top.
+# Tap its "Wait" button and close system dialogs, so the screen shows our app and not the dialog.
+dismiss_system_dialogs() {
+  local xml="$1"
+  if [ -f "$xml" ] && grep -q "isn't responding\|isn&apos;t responding" "$xml"; then
+    echo "dismissing a system 'not responding' dialog"
+    local b
+    b=$(grep -oE 'text="Wait"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' "$xml" | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1)
+    if [ -n "$b" ]; then
+      read -r x1 y1 x2 y2 <<< "$(echo "$b" | sed 's/\]\[/ /' | tr -d '[]' | tr ',' ' ')"
+      adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) || true
+    fi
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+    return 0
+  fi
+  return 1
+}
+
+echo "== Let the emulator settle"
+sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/pre.xml" >/dev/null 2>&1; then
+  dismiss_system_dialogs "$OUT/pre.xml" || true
+fi
+
 echo "== Install"
 adb install -r "$APK" || { echo "::error::adb install failed"; exit 1; }
 adb shell pm list packages | grep -q "$PKG" || { echo "::error::package not installed"; exit 1; }
@@ -43,6 +68,7 @@ for i in $(seq 1 30); do
     break
   fi
   if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1; then
+    if dismiss_system_dialogs "$OUT/ui.xml"; then continue; fi
     if grep -qiE "$PATTERN" "$OUT/ui.xml"; then found=yes; how="uiautomator dump"; break; fi
   fi
   # From 40 s on, also try OCR of a screenshot (uiautomator cannot always get an idle state on an animated page).
