@@ -5,9 +5,9 @@ It applies safely when fewer than 60 levels exist, and loading it twice changes 
 A level's move can change without touching the story. This page is what keeps new fixtures consistent with the old ones.
 
 ## Our club
-- **Kettlewick Printworks.** Founded by compositors at the town's printing works, which closed years ago. The club outlived it.
+- **Repeatersbury Town.** The town club, known as the Repeaters. Renamed from Kettlewick Printworks on 4 Dec 2026 at the owner's request: the name plays on the game's idea of doing every part of the move again.
   A retired typesetter still prints the programme, which is why the whole game looks like one.
-- **Kettlewick** is a small, damp, invented market town somewhere in the middle of England. One High Street, two football clubs.
+- **Repeatersbury** is a small, damp, invented market town somewhere in the middle of England. One High Street, two football clubs.
 - **Character:** a Sunday side that turns up. Short of numbers, never short of opinions, kind to referees. The story never
   names a player, a manager or a year: the player is every member of the team, so nobody else gets a name.
 - **Kit:** tomato shirts `#E4572E`, paper trim `#F2EAD8` (red ink on paper stock). The same in every fixture, home and away.
@@ -40,7 +40,7 @@ Each fixture is the one goal that changes the result. `score` is the score befor
 | 4 | Netherwick Albion | The other club at the bottom. Decent people in the same hole. | royal, chalk |
 | 5 | Marl Pit Rovers | Village side with a pitch that drains only in theory. | plum, sky |
 | 6 | Cobble Street Social | A social club's team. Organised, because the steward is. | ink, lilac |
-| 7, 19 | Kettlewick Victoria | The rival from the other end of the High Street. Older, smarter kit, bigger shed. | purple, silver |
+| 7, 19 | Repeatersbury Victoria | The rival from the other end of the High Street. Older, smarter kit, bigger shed. | purple, silver |
 | 8 | Crannock Dairies | Works side, early risers, fit for it. | silver, ink |
 | 9 | Staunchley Rangers | Never score many. Never concede many either. | royal, pink |
 | 10 | Lower Hexby | A hamlet that fields eleven every week by some arithmetic of its own. | brown, sky |
@@ -81,7 +81,7 @@ Each fixture is the one goal that changes the result. `score` is the score befor
 | 60 | Winterlea Amateurs | The best-known amateur club in the country. Claret and lilac. The final. | claret, lilac |
 
 Returning clubs keep their kit and their character: Monk's Hollin (22), Tindle Moor Welfare (24), Wrenfield Colts (26, promoted a year
-after us), Scarrow Vale (28), Quillham Athletic (30), Brackenfold United (32, 43, still conceding very little), Kettlewick Victoria (39,
+after us), Scarrow Vale (28), Quillham Athletic (30), Brackenfold United (32, 43, still conceding very little), Repeatersbury Victoria (39,
 who signed the petition and then picked a strong side) and Eastmere Harriers (46, navy, now as equals).
 
 ## Naming rules

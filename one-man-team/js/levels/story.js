@@ -5,7 +5,7 @@
 (function (root) {
   const L = (root.OMT_LEVELS = root.OMT_LEVELS || []);
 
-  const US = 'Kettlewick Printworks';
+  const US = 'Repeatersbury Town';
   const HOME = ['#E4572E', '#F2EAD8'];   // tomato and paper, every fixture
 
   // The printed palette opponents are drawn from. Theirs: [deck and stripes, shirt and rim].
@@ -32,7 +32,7 @@
     // Season 2: the same division a year on, and this time the table is the right way up.
     [S2, D4, 'Matchday 1', 'Marl Pit Rovers', 54, '0-0', 'New season, same nets. Marl Pit mark the 9 wherever he goes.', [PLUM, SKY], MUSTARD],
     [S2, D4, 'Matchday 4', 'Cobble Street Social', 77, '0-1', 'Unbeaten in three. Their centre-half steps out to anyone.', [INK, LILAC], MUSTARD],
-    [S2, D4, 'Matchday 8', 'Kettlewick Victoria', 83, '1-2', 'The derby. Victoria hold a high line, as they always have.', [PURPLE, SILVER], SKY],
+    [S2, D4, 'Matchday 8', 'Repeatersbury Victoria', 83, '1-2', 'The derby. Victoria hold a high line, as they always have.', [PURPLE, SILVER], SKY],
     [S2, D4, 'Matchday 11', 'Crannock Dairies', 69, '2-2', 'Halfway, and third. Their centre-half sticks to the 9.', [SILVER, INK], MUSTARD],
     [S2, D4, 'Matchday 15', 'Staunchley Rangers', 90, '0-0', 'Ninety minutes of nothing. The 9 drops off; they follow.', [ROYAL, PINK], LILAC],
     [S2, D4, 'Matchday 18', 'Lower Hexby', 79, '1-2', 'Lose here and second is a rumour. They press from the front.', [BROWN, SKY], MUSTARD],
@@ -46,7 +46,7 @@
     [S3, CUP, 'Replay', 'Eastmere Harriers', 81, '0-0', 'Wednesday night, heavy rain. Their keeper sweeps it all.', [PINK, INK], MUSTARD],
     [S3, CUP, 'Fourth round', 'Quillham Athletic', 90, '1-1', 'Last sixteen. Quillham press from the front.', [PLUM, CHALK], MUSTARD],
     [S3, CUP, 'Quarter-final', 'Brackenfold United', 85, '0-0', 'Brackenfold have not conceded. Their centre-half steps out.', [BLACK, SKY], MUSTARD],
-    [S3, CUP, 'Semi-final', 'Kettlewick Victoria', 114, '2-2', 'The derby, in extra time. Their centre-half follows the 9.', [PURPLE, SILVER], SKY],
+    [S3, CUP, 'Semi-final', 'Repeatersbury Victoria', 114, '2-2', 'The derby, in extra time. Their centre-half follows the 9.', [PURPLE, SILVER], SKY],
     [S3, CUP, 'Final', 'Thistlewick Town', '90+4', '2-2', 'Level since the 71st minute. Five touches to win a cup.', [SKY, INK], MUSTARD],
 
     // Season 4: Division Three, fourteen clubs, one title. Scarrow Vale lead it from August and have to be caught.
@@ -72,7 +72,7 @@
     // Season 6: top of Division Two by Christmas, while the council decides whether the Rec becomes houses.
     [S6, D2, 'Matchday 1', 'Sallowby Institute', 57, '0-0', 'A notice on the gate. Sallowby crowd the near side.', [ROYAL, LILAC], MUSTARD],
     [S6, D2, 'Matchday 6', 'Rudlock Brickworks', 76, '1-2', 'The petition is on the tea hut. Rudlock press high.', [BROWN, PINK], SKY],
-    [S6, D2, 'Matchday 10', 'Kettlewick Victoria', 88, '1-1', 'Victoria signed the petition, then held a high line.', [PURPLE, SILVER], SKY],
+    [S6, D2, 'Matchday 10', 'Repeatersbury Victoria', 88, '1-1', 'Victoria signed the petition, then held a high line.', [PURPLE, SILVER], SKY],
     [S6, D2, 'Matchday 15', 'Cudderston Borough', 64, '0-0', 'Top at Christmas. Their centre-half steps out to a runner.', [INK, PINK], MUSTARD],
     [S6, D2, 'Matchday 19', 'Uffwell Old Boys', 79, '2-2', 'The surveyor is back. Their line steps up on a ball back.', [PURPLE, PINK], LILAC],
     [S6, D2, 'Matchday 24', 'Aldergrave Welfare', '90+1', '0-1', 'The hearing is in May. Their marker stays on the 9.', [PLUM, LILAC], MUSTARD],
