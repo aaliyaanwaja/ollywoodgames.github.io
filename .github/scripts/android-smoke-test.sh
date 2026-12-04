@@ -69,7 +69,11 @@ fatal=$(grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" "$OUT/logcat.txt
 [ -n "$fatal" ] && echo "$fatal"
 grep -iE 'chromium.*(error|uncaught)|ReactNativeJS' "$OUT/logcat.txt" | head -20 || true
 
-if [ -n "$fatal" ]; then echo "::error::the app crashed (see logcat.txt)"; exit 1; fi
+if [ -n "$fatal" ]; then
+  echo "== Crash"
+  grep -E " E AndroidRuntime| E ReactNativeJS| F libc | F DEBUG |ReactNoCrashSoftException|SoLoader" "$OUT/logcat.txt" | head -120
+  echo "::error::the app crashed (see logcat.txt)"; exit 1
+fi
 if ! adb shell pidof "$PKG" >/dev/null 2>&1; then echo "::error::the app is not running at the end of the test"; exit 1; fi
 if [ -z "$found" ]; then echo "::error::the game's text (One-Man / Kick off) was not found on screen"; exit 1; fi
 echo "SMOKE TEST PASSED: game text found by $how"
