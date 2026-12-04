@@ -183,8 +183,8 @@ jobs:
 
           echo "== jarsigner -verify"
           VERIFY=$(jarsigner -verify -verbose:summary -certs "$AAB" 2>&1 || true)
-          echo "$VERIFY" | tail -15
-          echo "$VERIFY" | grep -q "jar verified." || { echo "::error::jarsigner did not verify the bundle"; exit 1; }
+          tail -15 <<< "$VERIFY"
+          grep -q "jar verified." <<< "$VERIFY" || { echo "::error::jarsigner did not verify the bundle"; exit 1; }
 
           SIGNED_SHA=$(keytool -printcert -jarfile "$AAB" | awk '/SHA256:/{print $2; exit}')
           DEBUG_SHA=$(keytool -list -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey | awk '/SHA256:/{print $2; exit}')
@@ -211,16 +211,16 @@ jobs:
           [ "$VN" = "$VERSION_NAME" ] || { echo "::error::versionName is $VN, expected $VERSION_NAME"; exit 1; }
           # Google Play: new apps and updates must target API 36 (Android 16) from 31 August 2026.
           [ "$TGT" -ge 36 ] || { echo "::error::targetSdk $TGT is below Google Play's minimum (36)"; exit 1; }
-          ANDROID_PERMS=$(echo "$PERMS" | grep '^android\.permission\.' || true)
+          ANDROID_PERMS=$(grep '^android\.permission\.' <<< "$PERMS" || true)
           if [ "$ANDROID_PERMS" != "$(printf 'android.permission.INTERNET\nandroid.permission.VIBRATE')" ]; then
             echo "::error::permissions must be exactly INTERNET and VIBRATE, found: $(echo $ANDROID_PERMS)"; exit 1
           fi
-          OTHER=$(echo "$PERMS" | grep -v '^android\.permission\.' || true)
+          OTHER=$(grep -v '^android\.permission\.' <<< "$PERMS" || true)
           for p in $OTHER; do
             # androidx.core adds the app's own signature-level permission for non-exported dynamic receivers; nothing else is allowed.
             [ "$p" = "com.ollywoodgames.onemanteam.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" ] || { echo "::error::unexpected permission $p"; exit 1; }
           done
-          if echo "$PERMS" | grep -q 'AD_ID'; then echo "::error::AD_ID permission present"; exit 1; fi
+          if grep -q 'AD_ID' <<< "$PERMS"; then echo "::error::AD_ID permission present"; exit 1; fi
 
           mkdir -p "$RUNNER_TEMP/out"
           NAME="one-man-team-${VN}-${VC}.aab"
