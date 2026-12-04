@@ -7,7 +7,7 @@ statistics (`statsUrl`) or anything else that touches data is added, redo the se
 Open each section from Play Console, your app, **Policy and programmes, App content** (Google moves menus around; the
 Dashboard's "Set up your app" list links to every one of them). The step-by-step order is in `PLAY-RELEASE-STEPS.md`.
 
-`CONTACT_EMAIL_TBC` is a placeholder for the public contact address the owner has not chosen yet. Replace it
+`ollywoodgames@gmail.com` is a placeholder for the public contact address the owner has not chosen yet. Replace it
 everywhere (list at the end) before submitting.
 
 What the build contains, for reference (checked by `npm run check-native` on 3 Dec 2026):
@@ -61,7 +61,7 @@ an advert or analytics SDK is added: most of them add that permission.
 
 | Field | Answer |
 | --- | --- |
-| Email address | `CONTACT_EMAIL_TBC` (used by IARC to send the rating certificate; any address the owner reads will do, it is not shown on the store) |
+| Email address | `ollywoodgames@gmail.com` (used by IARC to send the rating certificate; any address the owner reads will do, it is not shown on the store) |
 | Category | **Game** (the option for games, not "Social or communication", not "Reference, news or educational", not "Entertainment / all other app types") |
 
 Answers, by topic. The questionnaire's wording changes; match these to the nearest question. Every answer is No.
@@ -168,7 +168,7 @@ COVID-19 contact tracing or status app.**
 `https://onemanteam.app/privacy.html`
 
 The page was rewritten on 3 Dec 2026 for the Android app, the iPhone app and the web version. Before submitting:
-replace `CONTACT_EMAIL_TBC` on the page with the real address, push, and open the URL on a phone to check it is live
+replace `ollywoodgames@gmail.com` on the page with the real address, push, and open the URL on a phone to check it is live
 (GitHub Pages can take a few minutes).
 
 ## 13. App category and tags (Grow users, Store presence, Store settings)
@@ -183,7 +183,7 @@ replace `CONTACT_EMAIL_TBC` on the page with the real address, push, and open th
 
 | Field | Answer |
 | --- | --- |
-| Email address (required, shown publicly) | `CONTACT_EMAIL_TBC` |
+| Email address (required, shown publicly) | `ollywoodgames@gmail.com` |
 | Phone number (optional) | Leave empty |
 | Website (optional) | `https://onemanteam.app/` |
 | External marketing (Play advertising your app outside Play) | Leave on (default) unless you object |
@@ -227,7 +227,7 @@ Release notes for 1.0.0: the block in `play-store-listing.md`. Use it for intern
 
 ---
 
-## Where `CONTACT_EMAIL_TBC` appears (replace all before submitting)
+## Where `ollywoodgames@gmail.com` appears (replace all before submitting)
 
 | File | Where |
 | --- | --- |
@@ -239,7 +239,7 @@ Release notes for 1.0.0: the block in `play-store-listing.md`. Use it for intern
 | `app/store/release-checklist.md` | The note at the top of the Google Play section |
 
 In Play Console it goes into: Store settings, Email address; Content rating, Email address.
-`grep -rn CONTACT_EMAIL_TBC .` from the repository root lists every occurrence.
+`grep -rn ollywoodgames@gmail.com .` from the repository root lists every occurrence.
 
 ## Sources (all read 3 December 2026)
 

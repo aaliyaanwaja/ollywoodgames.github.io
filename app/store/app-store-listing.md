@@ -11,7 +11,7 @@ file, not estimated. The script fails if any text is over its limit or if a numb
 ## READ FIRST
 
 1. **Support URL and contact address.** Apple requires a support page that leads to real contact details. Until the
-   owner supplies one, every place that needs it says `CONTACT_EMAIL_TBC` (this file, `privacy.html`,
+   owner supplies one, every place that needs it says `ollywoodgames@gmail.com` (this file, `privacy.html`,
    `play-console-answers.md`, `play-store-listing.md`).
 2. **Bundle identifier `com.ollywoodgames.onemanteam`.** Confirmed by the owner (3 Dec 2026). It cannot be changed
    after the first build is uploaded.
@@ -281,7 +281,7 @@ crash reporter, no account. Its one network request downloads a public Daily Mov
   the player, and Ollywood Games has no access to GitHub's server logs. That is our reading, not legal advice.
 - Tracking: none. The privacy manifest declares `NSPrivacyTracking` false and no tracking domains, and the app never
   asks for the tracking permission.
-- **Privacy Policy URL:** `https://onemanteam.app/privacy.html`. Contact address there is `CONTACT_EMAIL_TBC` until
+- **Privacy Policy URL:** `https://onemanteam.app/privacy.html`. Contact address there is `ollywoodgames@gmail.com` until
   the owner supplies one.
 - **These answers change the moment adverts, purchases, analytics (`statsUrl`) or crash reporting are added.** Redo
   them in the same release, and update the privacy manifest in `app.json`.
@@ -298,9 +298,9 @@ crash reporter, no account. Its one network request downloads a public Daily Mov
 
 | Field | Value | Status |
 | --- | --- | --- |
-| Support URL | `https://onemanteam.app/` | **Owner:** the page must show a way to contact you (`CONTACT_EMAIL_TBC` until supplied). |
+| Support URL | `https://onemanteam.app/` | **Owner:** the page must show a way to contact you (`ollywoodgames@gmail.com` until supplied). |
 | Marketing URL (optional) | `https://onemanteam.app/one-man-team/` | The playable web version. Optional; leave blank if you would rather not send store visitors to the browser copy. |
-| Privacy Policy URL | `https://onemanteam.app/privacy.html` | **Owner:** replace `CONTACT_EMAIL_TBC` on the page with the real address. |
+| Privacy Policy URL | `https://onemanteam.app/privacy.html` | **Owner:** replace `ollywoodgames@gmail.com` on the page with the real address. |
 | Copyright | `2026 Ollywood Games` | Apple adds the symbol itself. If you enrol as an individual, the seller shown on the store is your legal name; the copyright line may still name the studio. Your decision. |
 | Content rights | "No, it does not contain, show or access third-party content" | The fonts (Anton, Barlow, Barlow Condensed) are under the SIL Open Font Licence, which allows this use; their licence text is in `one-man-team/fonts/LICENSE.txt`. |
 | Sign-in required | No | |
