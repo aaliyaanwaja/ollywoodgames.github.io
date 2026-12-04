@@ -15,8 +15,8 @@ test, up to about a week for the production application and review. About three 
 
 ## Part A. Before you start
 
-1. **[OWNER]** Decide the public contact email. Replace `CONTACT_EMAIL_TBC` everywhere it appears (list at the end
-   of Answers; `grep -rn CONTACT_EMAIL_TBC .` finds them all). Commit and push, so `privacy.html` goes live.
+1. **[OWNER]** Decide the public contact email. Replace `ollywoodgames@gmail.com` everywhere it appears (list at the end
+   of Answers; `grep -rn ollywoodgames@gmail.com .` finds them all). Commit and push, so `privacy.html` goes live.
 2. **[OWNER]** Decide Free or Paid (Answers, section 1). Free can never become Paid.
 3. **[OWNER]** Find out when your Play developer account was created. Any one of these works:
    - Search your Gmail for the "Welcome to Google Play Console" email, or the US$25 registration receipt from
@@ -83,7 +83,7 @@ nothing secret goes into the repository.
 16. **[OWNER]** Dashboard, "Set up your app". Work through each item with Answers:
     - App access: section 2
     - Ads: section 3
-    - Content rating: section 5 (IARC email `CONTACT_EMAIL_TBC`)
+    - Content rating: section 5 (IARC email `ollywoodgames@gmail.com`)
     - Target audience and content: section 6 (13-15, 16-17, 18+)
     - News apps: section 7
     - Data safety: section 8 ("No")

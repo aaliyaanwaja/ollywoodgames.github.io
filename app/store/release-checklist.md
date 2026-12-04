@@ -38,7 +38,7 @@ These block both stores. Each is yours alone.
 **Superseded on 3 December 2026** by `PLAY-RELEASE-STEPS.md` (the step-by-step for the first Play release, with
 builds from GitHub Actions) and `play-console-answers.md` (every Play Console answer). Changes since this table was
 written: the package name `com.ollywoodgames.onemanteam` is confirmed (D1); the Android build keeps the INTERNET
-permission for the Daily Move; Free or Paid (D5) is undecided; the contact address (D6) is `CONTACT_EMAIL_TBC` for
+permission for the Daily Move; Free or Paid (D5) is undecided; the contact address (D6) is `ollywoodgames@gmail.com` for
 now. The table is kept for reference.
 
 | # | Step | Who | Time |

@@ -168,7 +168,7 @@ The game itself says "gaffer"; the US text says "coach" only in the store copy.
 | App or game | Game |
 | Category | Sports |
 | Tags (Store settings, Manage tags; up to five, chosen from Google's list) | Football (soccer), Sports, Puzzle, Casual, Single player. Pick the nearest names the list offers; it changes from time to time. |
-| Email address (shown publicly) | `CONTACT_EMAIL_TBC` |
+| Email address (shown publicly) | `ollywoodgames@gmail.com` |
 | Website | `https://onemanteam.app/` |
 | Phone | Leave empty (optional) |
 | Privacy policy | `https://onemanteam.app/privacy.html` (entered under App content, not here) |
