@@ -20,12 +20,12 @@ against the levels the game loads). It fails if a text is over its limit or the 
 
 <!-- count:play_title limit=30 unit=chars -->
 ```text
-One-Man Team: Football Puzzle
+One-Man Team: Football Game
 ```
 
-**29 of 30 characters.**
+**27 of 30 characters.**
 
-Unchanged. The name alone does not say football, and "football game" would promise full matches.
+Chosen by the owner on 9 Dec 2026 ("football game, not puzzle").
 
 ## Short description
 
@@ -103,10 +103,10 @@ Add English (United States) as a translation so the US store says soccer. Short 
 
 <!-- count:play_title_us limit=30 unit=chars -->
 ```text
-One-Man Team: Soccer Puzzle
+One-Man Team: Soccer Game
 ```
 
-**27 of 30 characters.**
+**25 of 30 characters.**
 
 <!-- count:play_short_us limit=80 unit=chars -->
 ```text
@@ -173,7 +173,7 @@ The game itself says "gaffer"; the US text says "coach" only in the store copy.
 | Phone | Leave empty (optional) |
 | Privacy policy | `https://onemanteam.app/privacy.html` (entered under App content, not here) |
 
-Sports rather than Puzzle: it is where football searches lead, and "Puzzle" is already in the title.
+Sports rather than Puzzle: it is where football searches lead, and the title already says "Football Game".
 
 ## Graphics
 

@@ -27,7 +27,7 @@ What the build contains, for reference (checked by `npm run check-native` on 3 D
 
 | Field | Answer |
 | --- | --- |
-| App name | `One-Man Team: Football Puzzle` |
+| App name | `One-Man Team: Football Game` |
 | Default language | English (United Kingdom), en-GB |
 | App or game | **Game** |
 | Free or paid | **Free** (decided 4 Dec 2026). Cannot be changed from Free to Paid later. Version 1.0.0 has no adverts and no in-app purchases; both are planned for a later version, which must update the Ads, Data safety, Advertising ID and in-app product answers in the same release. |
@@ -194,7 +194,7 @@ All text and graphics are in `app/store/play-store-listing.md`:
 
 | Field | Source |
 | --- | --- |
-| App name | `One-Man Team: Football Puzzle` |
+| App name | `One-Man Team: Football Game` |
 | Short description | The 78-character block (starts with the tagline) |
 | Full description | The full description block |
 | App icon | `app/store/play-icon-512.png` |
