@@ -31,58 +31,35 @@ Chosen by the owner on 9 Dec 2026 ("football game, not puzzle").
 
 <!-- count:play_short limit=80 unit=chars -->
 ```text
-Control every player. One at a time. Play the pass, then run onto it yourself.
+Control every player. One at a time. The football game with a time paradox.
 ```
 
-**78 of 80 characters.**
+**75 of 80 characters.**
 
 ## Full description
 
 <!-- count:play_full limit=4000 unit=chars -->
 ```text
-Control every player. One at a time.
+A football game with a time paradox.
 
-One-Man Team is a football game about one attacking move, and you play every part of it.
+Could a team of eleven yous win the league? Let's find out.
 
-Play the pass. Then the clock rewinds and you are the team-mate running onto it, while your first player repeats exactly what you did. Then the next player, and the next, up to five, until the last one scores.
+Play the pass. Then time rewinds, and you're the team-mate running onto it, while your past self repeats exactly what you did.
 
-The defenders aren't recorded. They react live to every run you add, so each new player changes the picture.
+Every run you make pulls the defenders and opens space for your next player. Mistime one and there's no one to blame but yourself. Time the run. Don't be offside.
 
-HOW IT PLAYS
-• One move per fixture, 5 to 15 seconds long.
-• Portrait, two thumbs: one runs, the other aims and sets the power.
-• Get it wrong and you replay that one player, not the whole move.
-• Some players never touch the ball. Their job is to drag a defender away.
-• You can be caught offside by your own earlier pass. It is as annoying as it sounds.
+Repeatersbury Town are bottom of Division Four without a win since August, and you are the whole attack. Win them a game. Then win them promotion, a county cup, a title and, eight seasons later, a place in the national Amateur Cup final.
 
-START WITH THE DRILLS
-Four short practice drills come before the first fixture: shoot, run and shoot, pass, and the rewind. Miss, and you simply go again.
-
-60 FIXTURES, EIGHT SEASONS
-Through balls, cut-backs, third-man runs, counter-attacks and more, as a small club fights its way up the leagues. A mix of hand-built moves and moves generated to the same rules.
-
-THE DAILY MOVE
-One new move every day, the same for everyone. Beat the gaffer's time and share your result. It opens after the first season. The first 90 days of moves come with the game; after that, new ones download from onemanteam.app, so the Daily Move needs a connection now and then.
-
-STUCK?
-Retry as often as you like. Stars are for how quick the finished move is, not how many tries it took. Extra seconds and slow aim are there if you want them, and after enough tries you can move on and come back later.
-
-THE REPLAY
-When the last player scores, the whole move plays back with every run drawn on the pitch. All of it is yours, including the bits that looked like luck.
-
-HOW IT LOOKS
-Tabletop football figures on a felt pitch, with menus printed like a matchday programme: cream paper, navy ink and ticket stubs for fixtures.
-
-GOOD TO KNOW
-• No account needed. Your progress is saved on your device.
-• No real clubs, leagues or players.
-• No match engine deciding things behind your back. If the pass was bad, it was your pass.
-• Made by one person in Johannesburg.
+• 60 fixtures across eight seasons, from the bottom of Division Four to the national Amateur Cup
+• Through balls, cut-backs, third-man runs, decoy runs and counter-attacks
+• A new Daily Move every day, the same for everyone. Beat the gaffer's time and share it
+• Four short practice drills to learn it
+• Replay the finished move to admire your football IQ.
 ```
 
-**2244 of 4,000 characters.**
+**986 of 4,000 characters.**
 
-The first line is the tagline because Google shows the opening of the description above the fold.
+Final wording agreed with the owner on 9 Dec 2026. It opens on the time paradox, the game's main idea, because Google shows the opening of the description above the fold. The US translation below still has the earlier text and needs redoing before it is added.
 
 ## Release notes ("What's new") for version 1.0.0
 
