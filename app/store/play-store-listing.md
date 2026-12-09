@@ -42,11 +42,11 @@ Control every player. One at a time. The football game with a time paradox.
 ```text
 A football game with a time paradox.
 
-Could a team of eleven yous win the league? Let's find out.
+In One-Man Team, you control every attacker on the pitch for every second of the move – one at a time.
 
-Play the pass. Then time rewinds, and you're the team-mate running onto it, while your past self repeats exactly what you did.
+Play the pass. Then time rewinds, and you're the team-mate running onto it, while your past self repeats exactly what you just did.
 
-Every run you make pulls the defenders and opens space for your next player. Mistime one and there's no one to blame but yourself. Time the run. Don't be offside.
+Every run you make pulls the defenders and opens space for your next player. Make a mistake and there's no one to blame but yourself. Time the run. Don't be offside.
 
 Repeatersbury Town are bottom of Division Four without a win since August, and you are the whole attack. Win them a game. Then win them promotion, a county cup, a title and, eight seasons later, a place in the national Amateur Cup final.
 
@@ -57,7 +57,7 @@ Repeatersbury Town are bottom of Division Four without a win since August, and y
 • Replay the finished move to admire your football IQ.
 ```
 
-**986 of 4,000 characters.**
+**1037 of 4,000 characters.**
 
 Final wording agreed with the owner on 9 Dec 2026. It opens on the time paradox, the game's main idea, because Google shows the opening of the description above the fold. The US translation below still has the earlier text and needs redoing before it is added.
 
