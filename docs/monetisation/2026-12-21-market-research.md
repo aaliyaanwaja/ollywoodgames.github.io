@@ -220,6 +220,65 @@ These are consistent with the go/no-go thresholds already in `launch-plan.md`.
 
 ---
 
+## 8. Long-term pull: evidence
+
+Added 21 December 2026 after the owner's report. He loved the game for the first week, then forgot it and felt no pull back, having played every test pack several times. He also challenged the no-energy stance, citing Score! Hero. Same rules as above: verified figures name their source; judgement is labelled.
+
+### 8.1 Which mechanics measurably lift D7 to D30
+
+Measured, published effect sizes for single features are rare. Most of what follows comes from vendor case studies or observational data. **Where a number exists it is small: 1 to 3 points, not multiples.**
+
+| Mechanic | Best evidence found | Strength |
+| --- | --- | --- |
+| **Daily challenge** | MobilityWare Solitaire: a "Daily Challenge" tested over 31 days on three 10% groups against a 70% control. After rolling out the winner, DAU rose nearly 4% and D1 to D28 retention rose 1 to 3%. Ad impressions and revenue rose too. No date; cadence of the winning variant not stated [53] | Real controlled test, vendor-published, small effect |
+| **Shareable daily (Wordle, NYT)** | NYT games were played 11.2 billion times in 2025, Wordle 4.2 billion of them; NYT's games head wants "a very healthy daily habit", not "24/7 engagement" [55]. Wordle plays fell from 5.3 billion (2024) to 4.2 billion (2025); NYT hopes a TV show will "re-energize" lapsed players [56]. In 2023 NYT said players who play more games retain better, without figures [54] | Scale proof that a daily habit can last years; it also decays; no retention rate published |
+| **Streaks** | Duolingo A/B test (2020, not a game): separating the streak from the daily goal raised day-14 retention 3.3% and DAU 1%. Learners on a 7-day streak were 2.4 times likelier to return next day; that is correlation [52] | Controlled test, non-game |
+| **Season / paid pass** | Royal Match: the Royal Pass went with a 2% D30 rise (June 2021); timed "King's Nightmare" levels with a near 3% D14 rise month on month (March 2022), which Naavik says is attributable only if the levels caused it. Royal Match ships new levels every two weeks [57] | Observational, analyst-reported |
+| **Leagues and tournaments** | A Google Play case study is titled "SYBO Games boosts engagement by 45% with Leagues" (Subway Surfers); the page itself could not be opened, so design and metric are unknown [75]. Trackmania's Cup of the Day (PC daily tournament): about 1 in 4 paying entrants never return after one cup; about 26,000 paying players with more than 10 cups played none in 2024, over half of them once daily or every other day players; daily field below about 2,500 since spring 2024 [62] | Headline only; hobbyist analysis of public data |
+| **Daily quests / missions** | An indie developer (2025) expects a "minor increase", calling 1 to 2% worth taking and 10% "a miracle" [71]. Deconstructor of Fun (2024) calls missions among the most effective retention tools but gives no numbers [72] | Opinion |
+| **Social / friends** | Socially referred players had "up to 67%" higher retention and 63% more lifetime sessions (GetSocial, 60 million players, 2018) [63]. In a 51,000-player multiplayer study (2017), achievements predicted longevity early, and friends became the strongest predictor only at the top level [76] | Vendor or academic, old, selection effects |
+| **Rewards store / loyalty** | World of Carrom: store users against matched controls, D7 62.5% vs 58.9% (+3.6 points) over 14 days in April 2026 [73] | Matched observational, vendor |
+| **Push notifications** | Pushwoosh 2025: game push click-through 0.46% to 1.05% (action and hypercasual, iOS and Android); no retention effect measured [65] | No retention evidence |
+| **Industry opinion** | ZBD survey of 195 industry leaders (2026): live ops and events rated most effective for ad-funded games; community and social for purchase-funded games [64] | Opinion |
+| **Ghost racing, async friend challenges, club building, collections, narrative drip** | **No measured retention figures found.** Retro Goal added weekly and all-time leaderboards to its Apple Arcade version (version 1.1.2) [67] | Not found |
+
+### 8.2 Energy and lives: what they do and what the evidence says
+
+**How Score! Hero's energy works (verified, older sources):**
+- Five hearts of five bars each. Being intercepted or tackled costs at least two bars, depending on how many moves the play needs; a missed shot in range costs one bar and you redo the whole play. One free rewind a day, then 10 Hero Bux each. 100 Bux refills at once, or about $3 buys 24 hours of unlimited energy (Level Winner guide, May 2021) [59]. Trusted Reviews says the longest pass chains can drain all energy in one attempt, and about 15 minutes' wait restores enough to continue [60]. Pocket Gamer (2015) said the system "changes the design in ways that can be frustrating" [61].
+- **Energy is charged on failure, per attempt, not per level.** That is the opposite of One-Man Team's instant unlimited retry.
+- **Score! Hero 2 did not drop energy.** Kicks and passes spend energy; misses reduce it; it refills in about six minutes; early rewinds are free, later ones paid (Common Sense Media, 2021 version) [8]. The current South African App Store page for Score! Hero still sells 24-hour unlimited energy and unlimited kicks at R59.99 each [6]. Reviews resent paying to skip the wait [7].
+
+**Evidence on pacing and retention:**
+- The only controlled study found: "Serious Snacking" (CHI 2021, as summarised by GameAnalytics, Mar 2025). In a 350-level mobile puzzle game, **"blocking" (play limited to 10 minutes every 8 hours) and "completion" goals (48 missions) produced the most sustained play, about 20 to 25 days, against about 10 days for other mechanics.** Timed power-up waits produced heavy early play then a quick drop. Caveats: 99 players, three weeks, a serious game, uncontrolled conditions [58].
+- No study was found that isolates energy's effect on D30 in commercial casual games. Energy exists in Score! Hero to sell refills (see the R59.99 products), not only to pace play. Design writing argues that punishment systems which extend the lost state discourage play, and separates them from plain fail states that only end the attempt; this is argument, not data [74].
+
+**Judgement on the owner's challenge.** The owner's problem is **content burn**, not retry abuse. Energy fixes burn by rationing attempts and charging for failure, which collides with the instant retry. The snacking study suggests the pacing half of energy can work without the punishment half: limit **how much new content unlocks per day**, not how often you may retry. In practice: a real-time matchday calendar, where the next fixture or fixtures unlock each day while every unlocked fixture stays replayable without limit. That keeps the "no punishment for retrying" value, and gives a reason to come back tomorrow. Energy as Score! Hero does it remains the wrong tool here.
+
+### 8.3 Does Not Commute and Retro Goal over the long run
+
+- **Does Not Commute:** no retention data found. Macworld (2015) said the $2 checkpoint unlock "trims some of the monotony from repeated play" and that the stories stayed funny after several viewings [68]. Pocket Gamer scored it 4 out of 5 in 2015 [77]. I found no evidence that Mediocre extended it with new content. Its long-lived title is Smash Hit, whose Premium unlock sells alternative game modes and checkpoints [3]. I found no reviews quoted that say "finished it", so that point is unverified.
+- **Retro Goal:** AppMagic (Nov 2021) estimated about $67,000 revenue from 431,000 downloads in its first five months, against about $3 million from 3.4 million for Retro Bowl. It called retention "rather low" for both, with users engaged "for a few days at best" [66]. New Star then made the career free (2023) [5]. On the Apple Arcade edition it added a Global Champions campaign, controller support, a turbo mode, yearly team and kit updates and weekly and all-time leaderboards [67]. Retro Goal's career is open-ended seasons with variable season length [4], not a fixed set of levels.
+
+**Judgement.** The two closest comparables did **not** solve long-term pull either. Their longevity, where it exists, comes from replayable systems (endless modes, procedural seasons, leaderboards) and from steady acquisition through features and virality, not from a finite campaign. A finite 60-fixture campaign without a repeatable layer will behave like DNC: loved, finished, forgotten.
+
+### 8.4 How fast players exhaust about 60 levels
+
+- **No published benchmark for level-consumption speed in casual puzzle games was found.**
+- Proxy data: top-quartile mobile games average 5.3 to 5.7 sessions a day of about 5.2 minutes, 22 to 24 minutes a day (GameAnalytics 2026) [48]. On Steam, a 30 to 39% clear rate counts as good, and long-run drop-off typically settles around 30% or lower; 10% or fewer go for 100% (Game Developer, 2020) [69]. Royal Match adds levels every two weeks to stay ahead of players [57]. A Nordcurrent executive (2026) says mid-game churn follows when progression flattens and players reach meaningful goals too quickly [70].
+- **Worked example (judgement, assumptions stated):** if a fixture takes 1 to 3 minutes including retries, and an engaged player plays 20 minutes a day, that is 7 to 20 fixtures a day. **60 fixtures last about 3 to 9 days.** That matches the owner's "first week". Replace the assumptions with the soft launch's own `last` and level-time events.
+
+### 8.5 What this means (judgement)
+
+1. **The owner's experience is the expected curve for a finite game, not a bug in it.** Expect D7 to be decent and D30 near the median unless a repeatable layer exists.
+2. **Pace content, not retries:** a matchday calendar (fixtures unlock day by day in real time; all unlocked fixtures stay replayable without limit). It is the non-punishing half of energy, and it is the mechanic the only controlled study favours.
+3. **Make the Daily Move the spine:** streak, a weekly league table of Daily Move times, and a shareable result. Expect 1 to 3 points of retention from each, not a transformation.
+4. **Give mastery a reason to replay:** global or friend leaderboards per fixture and ghosts of the best line. These are cheap given the existing replay system, but **unmeasured** in the literature.
+5. **A repeatable mode** (for example a random cup run built from the move generator) is the strongest lesson from Smash Hit's extra modes and Retro Goal's open-ended seasons. It is also the biggest build.
+6. **Do not adopt Score! Hero energy.** It charges for failure per attempt. Score! Hero kept it in the sequel mainly as a revenue line, and reviews resent it.
+
+---
+
 ## Sources
 
 All read 21 December 2026 unless stated.
@@ -275,3 +334,29 @@ All read 21 December 2026 unless stated.
 49. Mobile retention benchmarks 2026 (PDF summary of GameAnalytics data), investgame.net, 20 Jan 2026: https://investgame.net/wp-content/uploads/2026/01/2026-01-20-Mobile_retention_benchmarks_2026.pdf
 50. GameAnalytics: Mobile gaming benchmarks in 2025, GameDev Reports, 17 Feb 2025: https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks
 51. Adjust: Mobile Games Insights Report (2025), GameDev Reports, 15 Apr 2025: https://gamedevreports.substack.com/p/adjust-mobile-games-insights-report
+52. Improving the streak, Duolingo blog, 19 Nov 2020 (modified 5 Nov 2024): https://blog.duolingo.com/improving-the-streak
+53. MobilityWare customer story (Daily Challenge test), Yahoo/Flurry, undated: https://developer.yahoo.com/customers/mobilityWare.html
+54. "The next level for us": The New York Times eyes better retention for games, Digiday, 22 Mar 2023: https://digiday.com/media/the-next-level-for-us-the-new-york-times-eyes-longer-play-sessions-for-games-in-subscription-drive
+55. This just in from The New York Times: its first 2-player game and an evolving business model, AP via WTOP, Jan 2026: https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/
+56. The New York Times wants the Wordle TV show to "re-energize" lapsed players, A Media Operator, 3 Aug 2026: https://www.amediaoperator.com/analysis/wordle-tv-show-new-york-times-games-jonathan-knight/
+57. Royal Match deep dive, Naavik, 25 May 2022 (modified 29 Oct 2025): https://naavik.co/deep-dives/royal-match/
+58. How to encourage more snacking and less feasting, GameAnalytics blog, updated 17 Mar 2025 (summarising "Serious Snacking", CHI 2021): https://www.gameanalytics.com/blog/how-to-encourage-more-snacking-and-less-feasting
+59. Score! Hero guide, Level Winner, 8 May 2021: https://www.levelwinner.com/?p=44775
+60. Score! Hero review, Trusted Reviews (undated): https://www.trustedreviews.com/score-hero-review
+61. Score! Hero review, Pocket Gamer, 11 Aug 2015: https://www.pocketgamer.com/score-hero/review/
+62. Cup of the Day analysis, part 1, kjossul (hobbyist analysis of Trackmania data, 2020 to 2024): https://kjossul.github.io/trackmania/cotd-analysis-part1
+63. Mobile gamers referred through social recommendation have up to 67% higher retention, PocketGamer.biz, 5 Oct 2018: https://www.pocketgamer.biz/news/69197/mobile-gamers-referred-through-social-recommendation-have-up-to-67-higher-retention/
+64. What 195 industry leaders think about player retention and engagement challenges, PocketGamer.biz, 26 Nov 2026: https://www.pocketgamer.biz/what-195-industry-leaders-think-about-player-retention-and-engagement-challenges/
+65. Push notification benchmarks, Pushwoosh, 14 Aug 2025: https://www.pushwoosh.com/blog/push-notification-benchmarks/
+66. Retro Bowl and Retro Goal: hit or miss?, AppMagic, 19 Nov 2021: https://appmagic.rocks/blog/retro-bowl-retro-goal
+67. Retro Goal+, App Store (Apple Arcade): https://apps.apple.com/app/id6446029573
+68. You should play Does Not Commute, Macworld, 22 May 2015: https://www.macworld.com/article/225547/you-should-play-does-not-commute-turns-a-time-shifted-traffic-jam-into-fun.html
+69. How to judge game design with achievement analytics, Game Developer, 13 Oct 2020: https://www.gamedeveloper.com/design/how-to-judge-game-design-with-achievement-analytics
+70. How to solve player drop-off in modern mobile game design, 80.lv, 15 Apr 2026: https://80.lv/articles/how-to-solve-player-drop-off-in-modern-mobile-game-design
+71. Designing with data: what daily quests actually do to your game metrics, Indie Hackers, 25 Jun 2025: https://www.indiehackers.com/post/designing-with-data-what-daily-quests-actually-do-to-your-game-metrics-926d83be10
+72. Daily missions in puzzles: why should we see them more often?, Deconstructor of Fun, 23 Sep 2024: https://www.deconstructoroffun.com/blog/2024/9/23/daily-missions-in-puzzles-why-should-we-see-them-more-often
+73. World of Carrom retention case study, Mobidictum, 13 Jul 2026: https://mobidictum.com/world-of-carrom-retention-case-study/
+74. How punishment systems hurt gameplay, Game Developer, 11 Apr 2019: https://www.gamedeveloper.com/design/how-punishment-systems-hurt-gameplay
+75. SYBO Games boosts engagement by 45% with Leagues, Google Play case study (title only; page redirected and could not be read): https://play.google.com/console/about/subway-surfers-leagues-casestudy
+76. Achievement and friends: key factors of player retention vary across player levels in online multiplayer games, arXiv 1702.08005, 2017: https://arxiv.org/abs/1702.08005v1
+77. Does Not Commute review, Pocket Gamer, 24 Apr 2015: https://www.pocketgamer.com/does-not-commute/does-not-commute-review/
