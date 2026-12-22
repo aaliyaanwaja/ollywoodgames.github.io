@@ -1,7 +1,7 @@
 # Builds the Expo development client for Android on GitHub's own runners: an APK to install on your own phone.
 # No Expo account, no EAS, no signing secrets.
 #
-# Run it: GitHub, Actions, "Android dev client", Run workflow (pick the branch you want to test, e.g. readability-pass).
+# Run it: push to the branch dev-client, or GitHub, Actions, "Android dev client", Run workflow (pick the branch you want to test, e.g. readability-pass).
 # Download: the run page, Artifacts, one-man-team-dev-client-<run>. Unzip, copy the .apk to the phone, open it,
 # allow "install unknown apps" when asked.
 #
@@ -11,6 +11,8 @@
 name: Android dev client
 
 on:
+  push:
+    branches: [dev-client]
   workflow_dispatch:
 
 concurrency:
