@@ -1,0 +1,79 @@
+# Builds the Expo development client for Android on GitHub's own runners: an APK to install on your own phone.
+# No Expo account, no EAS, no signing secrets.
+#
+# Run it: GitHub, Actions, "Android dev client", Run workflow (pick the branch you want to test, e.g. readability-pass).
+# Download: the run page, Artifacts, one-man-team-dev-client-<run>. Unzip, copy the .apk to the phone, open it,
+# allow "install unknown apps" when asked.
+#
+# It installs as a SEPARATE app, "One-Man Team (dev)" (com.ollywoodgames.onemanteam.dev, debug-signed), next to the
+# Play test build. It loads the game from a running dev server; see app/README.md, "Testing on your phone with the
+# dev client".
+name: Android dev client
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: android-dev-client
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dev-client:
+    name: Build the dev client APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      APP_VARIANT: development
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Embed the current game
+        run: npm run sync-game
+
+      - name: Generate the native Android project (expo prebuild)
+        run: npx expo prebuild -p android --clean --no-install
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the debug APK (includes the dev client)
+        working-directory: app/android
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Check the package name
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | head -3
+          "$AAPT" dump badging "$APK" | grep -q "package: name='com.ollywoodgames.onemanteam.dev'" \
+            || { echo "::error::expected package com.ollywoodgames.onemanteam.dev"; exit 1; }
+          mkdir -p ../dist && cp "$APK" "../dist/one-man-team-dev-client-${GITHUB_RUN_NUMBER}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: one-man-team-dev-client-${{ github.run_number }}
+          path: dist/*.apk
+          retention-days: 30

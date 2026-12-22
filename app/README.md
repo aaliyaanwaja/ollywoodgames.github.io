@@ -67,6 +67,33 @@ Note on `eas init`: it stores `extra.eas.projectId` (and `owner`) in the config.
 `app.config.js`, the CLI may not be able to write it for you and will print the lines to paste into `app.json`
 under `expo`. Commit that change.
 
+## Testing on your phone with the dev client
+
+The dev client is a separate app on your phone, "One-Man Team (dev)" (`com.ollywoodgames.onemanteam.dev`), that loads
+the game from a dev server you run. Use it to try a branch before anything goes to the Play test track. It installs
+next to the Play test build and does not touch it.
+
+**Install it once** (again only when native modules change, e.g. when ads or billing are added):
+
+1. GitHub, Actions, "Android dev client", Run workflow, and pick the branch.
+2. When it finishes (about 15 minutes), open the run, download `one-man-team-dev-client-<run>` under Artifacts,
+   unzip it, copy the `.apk` to the phone and open it. Allow "install unknown apps" when asked.
+
+**Each time you test:**
+
+```bash
+# in a Codespace on the branch you want to test
+cd app
+npm ci                      # first time in this Codespace
+npm run sync-game           # embeds the current game
+npx expo start --dev-client --tunnel
+```
+
+Open "One-Man Team (dev)" on the phone and scan the QR code the terminal prints (or type the URL it shows). After
+changing the game, run `npm run sync-game` again and press `r` in the terminal to reload the phone.
+
+The dev client is debug-signed and never goes to Play.
+
 ## From a fresh Codespace to a TestFlight build
 
 You need a paid Apple Developer Program membership and an app record in App Store Connect first; those are steps

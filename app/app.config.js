@@ -21,7 +21,21 @@ const withoutDevOnlyPlistKeys = config =>
     return cfg;
   });
 
-module.exports = ({ config }) => {
+// Development client (APP_VARIANT=development, set by .github/workflows/android-dev-client.yml): a separate app,
+// "One-Man Team (dev)" with the id suffix .dev, so it installs next to the Play build instead of clashing with it
+// (different package, different signing key). Store builds never set APP_VARIANT.
+const withDevVariant = config => {
+  if (process.env.APP_VARIANT !== 'development') return config;
+  return {
+    ...config,
+    name: `${config.name} (dev)`,
+    android: { ...config.android, package: `${config.android.package}.dev` },
+    ios: { ...config.ios, bundleIdentifier: `${config.ios.bundleIdentifier}.dev` },
+  };
+};
+
+module.exports = ({ config: base }) => {
+  const config = withDevVariant(base);
   const profile = process.env.EAS_BUILD_PROFILE;
   const storeBuild = profile === 'preview' || profile === 'production';
   if (!storeBuild) return config;
