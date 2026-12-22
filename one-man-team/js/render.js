@@ -40,7 +40,8 @@
   const FONT = "'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif";
 
   // ---------- geometry ----------
-  const R = 1.45, RIM = 0.28;                      // figure base radius and rim width, metres
+  // readability pass (Dec 2026): bases 1.45 -> 1.58 m (drawn only; the simulation's contact radii are its own)
+  const R = 1.58, RIM = 0.3;                       // figure base radius and rim width, metres
   const BALL_R = 0.62;
   const GX0 = P.cx - P.goalHalf, GX1 = P.cx + P.goalHalf, NET_D = 2.3, NET_IN = 0.32;
   const CLOTH_X0 = -3, CLOTH_X1 = P.w + 3, CLOTH_Y0 = -5.1;
@@ -178,10 +179,11 @@
     vx0 = vw >= full1 - full0 ? P.cx - vw / 2 : clamp((x0 + x1) / 2 - vw / 2, full0, full1 - vw);
     vy0 = y0;
     k = sc * dpr;
-    numPx = Math.max(11, 1.24 * sc) * textK;
+    // squad numbers: cap height (0.7 em in Barlow Condensed) at least 40% of the base's diameter, never under 14 px
+    numPx = Math.max(14, 1.82 * sc) * textK;
     numFont = '700 ' + numPx.toFixed(1) + 'px ' + FONT;
-    ghostFont = '700 ' + (numPx * 1.15).toFixed(1) + 'px ' + FONT;
-    tagFont = '700 ' + (clamp(sc * 1.05, 11, 13) * textK).toFixed(1) + 'px ' + FONT;
+    ghostFont = '700 ' + (numPx * 1.08).toFixed(1) + 'px ' + FONT;
+    tagFont = '700 ' + (clamp(sc * 1.5, 14, 17) * textK).toFixed(1) + 'px ' + FONT;
     tagW.clear();
   }
 
@@ -361,33 +363,56 @@
     if (dx < 0) t = Math.min(t, (0 - kk.bx) / dx); else if (dx > 0) t = Math.min(t, (P.w - kk.bx) / dx);
     return Math.max(0, t);
   }
+  /* Recorded runs and passes. Only one pass is drawn strong: during a round, the latest recorded pass (the one the live
+     player plays off); in the replay, the pass played most recently. That one gets an ink-edged chalk line, a dot where
+     it was struck and an arrowhead where it ends; its passer's run is a clear dotted trail. Every earlier run and pass
+     stays on the cloth as a thin, quiet chalk line with a small arrowhead, so the history reads without the clutter. */
+  function kickLine(kk, strong) {
+    const q = reach(kk), ex = kk.bx + kk.vx / C.fric * q, ey = kk.by + kk.vy / C.fric * q, l = Math.hypot(ex - kk.bx, ey - kk.by) || 1, ux = (ex - kk.bx) / l, uy = (ey - kk.by) / l;
+    const hs = strong ? 0.85 : 0.55, tx = ex - ux * hs * 0.7, ty = ey - uy * hs * 0.7;
+    ctx.lineCap = 'round';
+    if (strong) {
+      ctx.strokeStyle = 'rgba(20,33,61,.55)'; ctx.lineWidth = 0.46; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(kk.bx, kk.by); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = CHALK; ctx.lineWidth = 0.26; ctx.setLineDash([1.0, 0.55]);
+      ctx.beginPath(); ctx.moveTo(kk.bx, kk.by); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = INK; arrowHead(ex, ey, ux, uy, hs + 0.2); ctx.fillStyle = CHALK; arrowHead(ex - ux * 0.08, ey - uy * 0.08, ux, uy, hs);
+      disc(kk.bx, kk.by, 0.42); ctx.fillStyle = INK; ctx.fill(); disc(kk.bx, kk.by, 0.28); ctx.fillStyle = CHALK; ctx.fill();
+    } else {
+      ctx.strokeStyle = 'rgba(251,248,240,.4)'; ctx.lineWidth = 0.13; ctx.setLineDash([0.6, 0.6]);
+      ctx.beginPath(); ctx.moveTo(kk.bx, kk.by); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(251,248,240,.55)'; arrowHead(ex, ey, ux, uy, hs);
+      disc(kk.bx, kk.by, 0.2); ctx.fill();
+    }
+  }
   function drawMarks(S) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const ord = S.level.order || [], rank = i => { const r = ord.indexOf(i); return r < 0 ? i : r; };
+    // which recorded pass is the strong one
+    let hot = -1, hotR = -1, hotT = -1;
     for (let i = 0; i < S.att.length; i++) {
-      const rec = S.att[i].rec; if (!rec || !rec.len) continue;
-      ctx.strokeStyle = 'rgba(251,248,240,.5)'; ctx.lineWidth = 0.15; ctx.setLineDash([0.02, 0.5]);
-      ctx.stroke(trailOf(rec));
-      const kk = rec.kick;
-      if (kk) {
-        const q = reach(kk), ex = kk.bx + kk.vx / C.fric * q, ey = kk.by + kk.vy / C.fric * q, l = Math.hypot(ex - kk.bx, ey - kk.by) || 1, ux = (ex - kk.bx) / l, uy = (ey - kk.by) / l;
-        ctx.strokeStyle = 'rgba(251,248,240,.62)'; ctx.lineWidth = 0.2; ctx.setLineDash([0.85, 0.7]);
-        ctx.beginPath(); ctx.moveTo(kk.bx, kk.by); ctx.lineTo(ex - ux * 0.6, ey - uy * 0.6); ctx.stroke();
-        ctx.setLineDash([]); ctx.fillStyle = 'rgba(251,248,240,.7)'; arrowHead(ex, ey, ux, uy, 0.62);
-      }
+      const rec = S.att[i].rec; if (!rec || !rec.len || !rec.kick) continue;
+      if (S.live >= 0) { if (rank(i) > hotR) { hotR = rank(i); hot = i; } }
+      else if (rec.kick.tick <= S.tick && rec.kick.tick > hotT) { hotT = rec.kick.tick; hot = i; }
+    }
+    if (S.live >= 0 && S.liveRec && S.liveRec.kick) hot = -1;     // once the live player has played his pass, that is the one
+    else if (S.live < 0 && hot < 0) for (let i = 0; i < S.att.length; i++) { const r = S.att[i].rec; if (r && r.kick && (hot < 0 || r.kick.tick < S.att[hot].rec.kick.tick)) hot = i; }
+    // quiet first, strong last, so the strong one is never under an old line
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < S.att.length; i++) {
+      const rec = S.att[i].rec; if (!rec || !rec.len || (i === hot) !== (pass === 1)) continue;
+      ctx.strokeStyle = pass ? 'rgba(251,248,240,.75)' : 'rgba(251,248,240,.3)'; ctx.lineWidth = pass ? 0.19 : 0.13; ctx.setLineDash([0.02, pass ? 0.45 : 0.55]);
+      ctx.stroke(trailOf(rec)); ctx.setLineDash([]);
+      if (rec.kick) kickLine(rec.kick, pass === 1);
     }
     // the run being drawn right now
     const lr = S.liveRec;
     if (S.live >= 0 && lr && lr.x.length > 3) {
-      ctx.strokeStyle = 'rgba(251,248,240,.78)'; ctx.lineWidth = 0.17; ctx.setLineDash([0.02, 0.46]);
+      ctx.strokeStyle = 'rgba(251,248,240,.9)'; ctx.lineWidth = 0.21; ctx.setLineDash([0.02, 0.42]);
       ctx.beginPath(); ctx.moveTo(lr.x[0], lr.y[0]);
       const n = lr.x.length;
       for (let i = 3; i < n; i += 3) ctx.lineTo(lr.x[i], lr.y[i]);
-      ctx.lineTo(lr.x[n - 1], lr.y[n - 1]); ctx.stroke();
-      const kk = lr.kick;
-      if (kk) {
-        ctx.lineWidth = 0.2; ctx.setLineDash([0.85, 0.7]);
-        const q = reach(kk); ctx.beginPath(); ctx.moveTo(kk.bx, kk.by); ctx.lineTo(kk.bx + kk.vx / C.fric * q, kk.by + kk.vy / C.fric * q); ctx.stroke();
-      }
+      ctx.lineTo(lr.x[n - 1], lr.y[n - 1]); ctx.stroke(); ctx.setLineDash([]);
+      if (lr.kick) kickLine(lr.kick, true);
     }
     ctx.setLineDash([]); ctx.lineCap = 'butt';
   }
@@ -422,9 +447,9 @@
     ctx.beginPath(); ctx.arc(x, y, R - RIM / 2, -2.75, -1.95); ctx.stroke(); ctx.lineCap = 'butt';
 
     // the figure: ours stands on the top half of the base so the number has the bottom half to itself
-    const big = kind !== 0, sw = (big ? 0.72 : 0.54) * (1 + 0.2 * pPlant), sd = big ? 0.42 : 0.34, hr = big ? 0.43 : 0.36;
+    const big = kind !== 0, sw = (big ? 0.72 : 0.5) * (1 + 0.2 * pPlant), sd = big ? 0.42 : 0.3, hr = big ? 0.43 : 0.33;
     const px = -fyu, py = fxu, side = rock * 0.34;
-    const cx = x + lx + fxu * (ext + pDown * 0.55) + px * side, cy = y + (big ? 0 : -0.54) + ly + fyu * (ext + pDown * 0.55) + py * side;
+    const cx = x + lx + fxu * (ext + pDown * 0.55) + px * side, cy = y + (big ? 0 : -0.66) + ly + fyu * (ext + pDown * 0.55) + py * side;
     const shirt = kind === 2 ? kit.gk : kind === 1 ? sec : prim;
     ctx.lineCap = 'round';
     if (pFoot) {                                                    // the tackling leg, out to where the foot really is
@@ -490,18 +515,41 @@
     ctx.lineCap = 'butt';
     pPlant = 0; pDown = 0; pSide = 0; pFoot = false; pStrike = false;
     if (num != null) {
-      pixels(); ctx.font = numFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = kit.usNum;
-      ctx.fillText(num, X(x), Y(y + 0.66) + numPx * 0.36);
+      // a halo in the deck colour cuts the number out of the figure's shoulders
+      pixels(); ctx.font = numFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+      const nx = X(x), ny = Y(y + 0.74) + numPx * 0.35;
+      ctx.strokeStyle = kit.usS; ctx.lineWidth = Math.max(2, numPx * 0.2); ctx.strokeText(num, nx, ny);
+      ctx.fillStyle = kit.usNum; ctx.fillText(num, nx, ny);
     }
     world();
   }
 
-  function ghost(a) {
-    ctx.fillStyle = 'rgba(251,248,240,.1)'; disc(a.x, a.y, R); ctx.fill();
-    ctx.strokeStyle = 'rgba(251,248,240,.82)'; ctx.lineWidth = 0.14; ctx.lineCap = 'round'; ctx.setLineDash([0.42, 0.44]);
+  /* Chalk marks where the players still to come will stand. The NEXT one (who you play after this player) is a solid
+     paper marker: an ink-edged chalk ring, a paper deck, the number in ink and a slow chalk pulse going out from it.
+     The ones after him stay quiet chalk outlines, but with a full-strength number. */
+  function ghost(a, next, now) {
+    const gp = numPx * 1.08;
+    if (next) {
+      if (!reduced) {                                               // the pulse: one ring every 1.6 s, fading as it spreads
+        const e = (now % 1600) / 1600;
+        ctx.globalAlpha = 0.7 * (1 - e); ctx.strokeStyle = CHALK; ctx.lineWidth = 0.22;
+        disc(a.x, a.y, R + 0.25 + 1.5 * e); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      disc(a.x, a.y, R + 0.13); ctx.fillStyle = INK; ctx.fill();
+      disc(a.x, a.y, R - 0.04); ctx.fillStyle = CHALK; ctx.fill();
+      disc(a.x, a.y, R - 0.36); ctx.fillStyle = PAPER; ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.12; ctx.setLineDash([0.5, 0.42]); disc(a.x, a.y, R - 0.36); ctx.stroke(); ctx.setLineDash([]);
+      pixels(); ctx.font = ghostFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = INK;
+      ctx.fillText(a.num, X(a.x), Y(a.y) + gp * 0.35); world();
+      return;
+    }
+    ctx.fillStyle = 'rgba(251,248,240,.14)'; disc(a.x, a.y, R); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,33,61,.35)'; ctx.lineWidth = 0.3; disc(a.x, a.y, R); ctx.stroke();
+    ctx.strokeStyle = CHALK; ctx.lineWidth = 0.15; ctx.lineCap = 'round'; ctx.setLineDash([0.42, 0.44]);
     disc(a.x, a.y, R); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
-    pixels(); ctx.font = ghostFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(251,248,240,.9)';
-    ctx.fillText(a.num, X(a.x), Y(a.y) + numPx * 1.15 * 0.36); world();
+    pixels(); ctx.font = ghostFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(20,33,61,.55)'; ctx.lineWidth = Math.max(2, gp * 0.16); ctx.strokeText(a.num, X(a.x), Y(a.y) + gp * 0.35);
+    ctx.fillStyle = CHALK; ctx.fillText(a.num, X(a.x), Y(a.y) + gp * 0.35); world();
   }
 
   // ---------- goal ----------
@@ -550,11 +598,11 @@
   function tag(px, py, str, fill, ink) {
     pixels(); ctx.font = tagFont;
     let tw = tagW.get(str); if (tw === undefined) { tw = Math.ceil(ctx.measureText(str).width); tagW.set(str, tw); }
-    const w = tw + 12, h = Math.round(18 * textK), x = Math.round(clamp(px - w / 2, 4, W - w - 6)), y = Math.round(clamp(py, 4, H - h - 6));
+    const w = tw + 14, h = Math.round(24 * textK), x = Math.round(clamp(px - w / 2, 4, W - w - 6)), y = Math.round(clamp(py, 4, H - h - 6));
     ctx.fillStyle = INK; ctx.fillRect(x + 2, y + 2, w, h);
     ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.25, y + 0.25, w - 0.5, h - 0.5);
-    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x + w / 2, y + h - Math.round(5 * textK));
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x + w / 2, y + h - Math.round(6.5 * textK));
     world();
   }
 
@@ -820,8 +868,9 @@
     drawMarks(S);
     drawConfetti(dt, false);
 
-    // chalk marks where the players still to come will stand
-    for (let i = 0; i < S.att.length; i++) if (!S.att[i].active) ghost(S.att[i]);
+    // chalk marks where the players still to come will stand (the next one is drawn later, over the defenders)
+    const ord = S.level.order, nextUp = live >= 0 && ord ? ord[ord.indexOf(live) + 1] : undefined;
+    for (let i = 0; i < S.att.length; i++) if (!S.att[i].active && i !== nextUp) ghost(S.att[i], false, now);
 
     for (let i = 0; i < S.def.length && i < MAXF; i++) {            // a puff of chalk where a beaten defender goes down
       const d = S.def[i];
@@ -863,8 +912,9 @@
       figure(0, 0, gkAng, 2, null, 0, false, clamp(gvx * lk, -lm, lm), clamp(gvy * lk, -lm, lm), gkDive * 0.95, 0, now);
       figS = 1; ctx.restore(); world();
     }
-    // our players: recorded first, the live one last so nothing ever covers him
+    // our players: recorded first, then the marker of the next player, the live one last so nothing ever covers him
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < S.att.length && i < MAXF; i++) {
+      if (pass === 1 && i === 0 && nextUp !== undefined && S.att[nextUp] && !S.att[nextUp].active) ghost(S.att[nextUp], true, now);
       const a = S.att[i];
       if (!a.active || (i === live) !== (pass === 1)) continue;
       attAng[i] = turn(attAng[i], Math.atan2(a.fy, a.fx), f);
@@ -929,8 +979,8 @@
 
     // paper tags
     if (offY > 0) {
-      const ly = Y(offY) - 24 < 6 ? Y(offY) + 6 : Y(offY) - 24;
-      tag(Math.min(W, X(P.w)) - 34, ly, 'OFFSIDE', offFail ? TOMATO : MUSTARD, offFail ? PAPER : INK);
+      const ly = Y(offY) - 30 < 6 ? Y(offY) + 6 : Y(offY) - 30;
+      tag(Math.min(W, X(P.w)) - 42, ly, 'OFFSIDE', offFail ? TOMATO : MUSTARD, offFail ? PAPER : INK);
     }
     if (S.level.mark && live >= 0 && S.role === 'ball' && !S.isLast && S.liveKickTick < 0 && S.status === 'play') {
       const m = S.level.mark;               // practice: the target is the space, not the player

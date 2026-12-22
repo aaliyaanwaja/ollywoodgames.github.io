@@ -448,6 +448,10 @@
     $('ctl').classList.toggle('quiet', prac < 0 && !(!dly && li < 2 && !rec(li) && !CFG.rate));
     $('play').classList.toggle('prac', prac >= 0);
     $('bPrev').disabled = round === 0; $('bPrev').classList.toggle('gone', round === 0 || prac >= 0); $('bRetry').disabled = false;
+    // the rewind button carries the number of the player it takes you back to
+    const pv = round > 0 && prac < 0 ? lv.att[lv.order[round - 1]] : null;
+    $('bPrev').innerHTML = IC.prev + (pv ? '<i class="nb" aria-hidden="true">' + esc(pv.num) + '</i>' : '');
+    $('bPrev').setAttribute('aria-label', pv ? 'Redo the ' + pv.num : 'Redo the previous player');
     $('bRetry').classList.toggle('skip', prac >= 0); $('bRetry').innerHTML = prac >= 0 ? '<span>Skip</span>' : IC.retry;
     $('bRetry').setAttribute('aria-label', prac >= 0 ? 'Skip practice' : 'Retry this player');
     const kb = $('kick'); kb.textContent = decoy ? 'DONE' : (sim && sim.isLast ? 'SHOOT' : 'PASS'); kb.classList.toggle('decoy', decoy);
@@ -569,7 +573,9 @@
       line = 'It happened to the ' + esc(w.num) + ', a part you already recorded: your new run moved the defence. <b>Change this run</b>, or redo the ' + esc(w.num) + '.';
       redo = round > 0 ? lv.att[lv.order[round - 1]] : null;
       if (!dly && li < 4 && !rec(li) && !CFG.rate && round === lv.order.length - 1) { line = 'You went early, so the defenders dropped back with you and cut out the pass. <b>Hold your run</b> until the pass is hit.'; redo = null; }
-    } else if (sim.reason === 'time' && round > 0) line += ' If the pass cannot be reached in time, redo the previous player with the rewind button.';
+    } else if (sim.reason === 'time' && round > 0) line += ' If the pass cannot be reached in time, redo the previous player.';
+    const firstMoves = !dly && li < 4 && !rec(li) && !CFG.rate && round === lv.order.length - 1 && /Hold your run/.test(line);
+    if (!redo && round > 0 && !firstMoves) redo = lv.att[lv.order[round - 1]];
     // help when stuck (retention plan, proposal 2): at 8 failures two more seconds on the clock for this attempt series;
     // at 12 slow aim; at 16 "Move on" (free, one fixture per season, no stars). One line at most, the latest that applies.
     const ch = !dly ? chapterOf(li) : null;
@@ -952,9 +958,10 @@
     showOv('dlg', '<div class="lbl">' + title + '</div><h2>Paused</h2>' +
       (inRound ? '<div class="you">' + base(a.num, kit(lv).us) + '<div><b>' + esc(a.name) + '</b><p>' + esc(a.tip) + '</p></div></div>' : '') +
       '<button class="btn p wide" id="ct">Resume</button>' +
+      (inRound && prac < 0 && round > 0 ? '<button class="btn wide" id="pv">' + IC.prev + 'Redo the ' + esc(lv.att[lv.order[round - 1]].num) + '</button>' : '') +
       '<div class="btns"><button class="btn" id="rs">' + (prac >= 0 ? 'Restart drill' : 'Restart move') + '</button><button class="btn" id="mv">Fixtures</button></div>' +
       '<div class="pibs">' + ib('pS', IC.sound, 'Sound ' + (save.sound ? 'on' : 'off')) + ib('pH', IC.buzz, 'Buzz ' + (save.haptics ? 'on' : 'off')) + ib('hw', IC.book, 'How to play') + '</div>',
-      { mv: showHome, rs: () => prac >= 0 ? startPractice(prac) : dly ? startDaily(dly.date) : startLevel(li), ct: back, hw: () => showHow(showPause) });
+      { mv: showHome, rs: () => prac >= 0 ? startPractice(prac) : dly ? startDaily(dly.date) : startLevel(li), ct: back, hw: () => showHow(showPause), pv: () => { hideOv(); redoPrev(); } });
     $('pS').onclick = () => { flipSound(); showPause(); };
     $('pH').onclick = () => { flipBuzz(); SFX.tap(); showPause(); };
     $('pS').setAttribute('aria-pressed', save.sound ? 'true' : 'false'); $('pH').setAttribute('aria-pressed', save.haptics ? 'true' : 'false');
