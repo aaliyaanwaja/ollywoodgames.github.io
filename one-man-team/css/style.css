@@ -581,3 +581,17 @@ a.rowbtn { font: 700 calc(18px * var(--ts)) / 1 var(--label); }
   border: 2px solid var(--ink); border-radius: 11px; font: 700 calc(14px * var(--ts)) / 1 var(--label); }
 #bPrev:disabled .nb, #bPrev.gone .nb { display: none; }
 .k-dlg .btn.wide + .btn.wide { margin-top: 12px; }
+
+/* Home: slim header that takes over once the masthead scrolls away */
+.hbar { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 16px;
+  background: var(--paper); border-bottom: 2px solid var(--ink); transform: translateY(-105%); transition: transform .18s ease-out; }
+.hbar.on { transform: none; }
+.hbar .hb-w { flex: 1; min-width: 0; font-size: 21px; line-height: 1; white-space: nowrap; text-shadow: 1px 1px 0 var(--tomato); }
+.hbar .hb-st { display: inline-flex; align-items: center; gap: 4px; font: 700 calc(15px * var(--ts)) / 1 var(--label); letter-spacing: .04em; color: var(--ink-soft); }
+.hbar .hb-st b { color: var(--ink); } .hbar .hb-st .st { width: 16px; height: 16px; fill: var(--mustard); stroke: var(--ink); }
+.hbar .hb-d { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px; background: var(--mustard); border: 2px solid var(--ink); border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--ink); font: 700 calc(14px * var(--ts)) / 1 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.hbar .hb-d.won { background: var(--chalk); } .hbar .hb-d .ic, .hbar .hb-d svg { width: 16px; height: 16px; }
+.hbar .hb-ib { width: 40px; height: 40px; }
+@media (prefers-reduced-motion: reduce) { .hbar { transition: none; } }
+.hbar .hb-w .wm { width: auto; height: 22px; max-width: none; }

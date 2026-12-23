@@ -307,6 +307,9 @@
     const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
     $('home').className = 'screen';
     $('home').innerHTML =
+      '<div class="hbar" id="hbar"><span class="title hb-w" aria-hidden="true">' + mastHtml() + '</span>' +
+      '<span class="hb-st" aria-label="' + total + ' stars">' + IC.star + '<b>' + total + '</b></span><span id="hbDaily"></span>' +
+      '<button class="ib hb-ib" id="bOpt2" aria-label="Options">' + IC.gear + '</button></div>' +
       '<div class="scroll" id="scroll"><header class="mast"><div class="strip"><span>Official matchday programme</span><span>' + esc(club) + '</span></div>' +
       '<div class="mast-main"><h1 class="title" id="brand">' + mastHtml() + '</h1><button class="ib" id="bOpt" aria-label="Options">' + IC.gear + '</button></div>' +
       '<div class="tally"><span>' + IC.star + '<b>' + total + '</b> of ' + LEVELS.length * 3 + ' stars</span></div></header>' +
@@ -335,8 +338,13 @@
     if (tgt) {
       const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
       const sea = tgt.closest('.sea');
-      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (sea ? top(sea) : top(tgt)) - 12);
+      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (sea ? top(sea) : top(tgt)) - 64);
     }
+    // The slim header: shown once the masthead has scrolled away, so the home screen never reads as just a list.
+    $('bOpt2').onclick = () => { SFX.tap(); showOptions(); };
+    const mast = document.querySelector('#home .mast'), bar = $('hbar');
+    const watch = () => bar.classList.toggle('on', sc.scrollTop > mast.offsetHeight - 8);
+    sc.addEventListener('scroll', watch, { passive: true }); watch();
   }
 
   /* ---------- options, how to play, reset ---------- */
@@ -814,7 +822,13 @@
   function dailyTicket() {
     const el = $('daily'); if (!el) return;
     const t = today(), d = dailyOf(t);
-    if (!dailyUnlocked() || !d) { el.innerHTML = ''; return; }
+    const chip = $('hbDaily');
+    if (!dailyUnlocked() || !d) { el.innerHTML = ''; if (chip) chip.innerHTML = ''; return; }
+    if (chip) {
+      const won = !!dailyRec(t);
+      chip.innerHTML = '<button class="hb-d' + (won ? ' won' : '') + '" aria-label="' + esc(won ? 'Daily Move won today. Show it' : 'Play today\'s Daily Move') + '">' + (won ? IC.tick : '') + '<span>' + (won ? 'Daily done' : 'Daily Move') + '</span></button>';
+      chip.firstChild.onclick = () => { SFX.tap(); if (won) $('scroll').scrollTo({ top: 0, behavior: 'smooth' }); else startDaily(t); };
+    }
     const r = dailyRec(t), lv = d.level, ballers = lv.order.length, gaffer = Math.ceil(d.bot * 1.2 * 10) / 10;
     const sub = (['', 'One player', 'Two players', 'Three players', 'Four players', 'Five players', 'Six players'][ballers] || ballers + ' players') + ' · ' + esc(d.template || '');
     const days = weekOf(t).map((day, k) => {
