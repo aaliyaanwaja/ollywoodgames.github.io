@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C: Cover and contents</title>
+<link rel="stylesheet" href="../../../one-man-team/css/style.css">
+<link rel="stylesheet" href="common.css">
+<style>
+/* Concept C: the home is today's issue of the programme. The front page is fixed and never scrolls: the next fixture is
+   the cover story, the Daily Move is always the first item "in this issue". Turn the page for the contents: the whole
+   campaign, every season and fixture, as a programme's contents list. */
+.cover { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 16px 0; overflow: hidden; }
+.c-top { display: flex; align-items: center; gap: 10px; }
+.c-top .strip { flex: 1; min-width: 0; }
+.c-top .ib { width: 44px; height: 44px; }
+.c-wm { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.c-wm .title { font-size: 40px; line-height: 1; text-shadow: none; } .c-wm .title .wm { height: 39px; width: auto; }
+.c-wm .tally { height: 36px; }
+
+.story { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; margin-top: 14px; padding: 0; text-align: left; background: var(--chalk); border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--shadow); overflow: hidden; }
+.art { position: relative; flex: 1 1 auto; min-height: 150px; background: var(--felt); border-bottom: 2px solid var(--ink); }
+.art svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.art .kick { position: absolute; left: 12px; top: 12px; padding: 4px 8px; background: var(--tomato); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 2px 2px 0 var(--ink);
+  font: 700 calc(13px * var(--ts))/1.1 var(--label); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-2deg); }
+.art .board { position: absolute; right: 12px; bottom: 12px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.st-b { display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px 14px; }
+.st-b > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.st-b small { font: 700 calc(13px * var(--ts))/1.15 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.st-b b { font: 400 32px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.st-b em { font: 500 calc(14px * var(--ts))/1.3 var(--text); font-style: normal; }
+
+.inside { flex: none; margin: 20px 0 8px; }
+.inside .sh { margin: 0 0 4px; } .inside .sh .lbl { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; text-align: left; background: none; border: 0; border-bottom: 1px dashed var(--ink-soft); }
+.row:last-child { border-bottom: 0; }
+.row .no { flex: none; width: 52px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--mustard); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); }
+.row .no small { font: 700 calc(11px * var(--ts))/1 var(--label); letter-spacing: .08em; text-transform: uppercase; }
+.row .no b { font: 400 24px/1 var(--display); }
+.row .no.pg { background: var(--chalk); }
+.row > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.row .t { display: flex; align-items: baseline; gap: 8px; }
+.row .t b { font: 700 calc(18px * var(--ts))/1.05 var(--label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t i { flex: none; font: 700 calc(13px * var(--ts))/1 var(--label); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.row .m { font: 600 calc(14px * var(--ts))/1.2 var(--label); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.row .m b { color: var(--ink); font-weight: 700; text-transform: none; }
+.row > .ic { flex: none; width: 24px; height: 24px; }
+.row .wk { gap: 0; margin-top: 2px; }
+.row .wd i { width: 20px; height: 20px; border-width: 2px; } .row .wd.won .ic { width: 12px; height: 12px; } .row .wd small { display: none; }
+.row .wd.today i { box-shadow: 0 0 0 2px var(--tomato); }
+.mini { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-top: 2px; }
+.mini i { height: 12px; border: 2px solid var(--ink); border-radius: 2px; background: var(--mustard); }
+.mini i.cur { background: var(--chalk); box-shadow: 0 0 0 2px var(--tomato); } .mini i.shut { background: var(--paper-shade); border-color: #8B93A7; }
+.row.off .no { background: var(--paper-shade); border-style: dashed; border-color: var(--ink-soft); box-shadow: none; color: var(--ink-soft); } .row.off .no .ic { width: 22px; height: 22px; }
+.row.off .t b { color: var(--ink-soft); }
+.row.off .m { font: 500 calc(14px * var(--ts))/1.35 var(--text); letter-spacing: 0; text-transform: none; } .row.off .m b { font-weight: 600; }
+
+.dock { flex: none; }
+.dock .cta { min-height: 64px; }
+
+/* contents page */
+.ct-h { display: flex; align-items: center; gap: 12px; padding: 8px 16px 10px; border-bottom: 2px solid var(--ink); }
+.ct-h .ib { width: 44px; height: 44px; }
+.ct-h > span { flex: 1; min-width: 0; }
+.ct-h h1 { font: 400 36px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.ct-h .lbl { display: block; margin-bottom: 2px; color: var(--ink-soft); font-weight: 700; }
+.ct { padding-top: 6px; }
+.cs { margin-top: 18px; }
+.cs-h { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.cs-h .n { flex: none; width: 40px; font: 400 34px/.9 var(--display); }
+.cs-h > span { flex: 1; min-width: 0; }
+.cs-h small { display: block; font: 700 calc(13px * var(--ts))/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.cs-h b { display: block; font: 400 24px/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.cs-h .r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font: 700 calc(14px * var(--ts))/1 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.cs.done .cs-h { border-bottom-width: 2px; }
+.cs.shut .cs-h { border-bottom-style: dashed; border-color: #8B93A7; } .cs.shut .cs-h b, .cs.shut .cs-h .n { color: var(--ink-soft); } .cs.shut .cs-h .ic { width: 22px; height: 22px; color: var(--ink-soft); }
+.ln { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; font: 700 calc(15px * var(--ts))/1.1 var(--label); letter-spacing: .04em; text-transform: uppercase; }
+.ln .k { flex: none; width: 30px; font: 400 20px/1 var(--display); }
+.ln .nm { flex: none; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ln .dots { flex: 1; min-width: 12px; height: 2px; margin-top: 6px; background-image: radial-gradient(circle, var(--ink-soft) 1px, transparent 1.4px); background-size: 6px 2px; }
+.ln .stars i { width: 14px; height: 14px; } .ln .stars { flex-direction: row; }
+.ln .ic { width: 18px; height: 18px; color: var(--ink-soft); }
+.ln.nx { margin: 4px -8px; padding: 0 8px; min-height: 48px; background: var(--mustard); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); }
+.ln.nx em { flex: none; padding: 4px 6px; background: var(--tomato); border: 2px solid var(--ink); border-radius: 3px; font: 700 calc(13px * var(--ts))/1 var(--label); font-style: normal; letter-spacing: .08em; }
+.ln.lock { color: var(--ink-soft); } .ln.lock .k { color: var(--ink-soft); }
+.ln + .ln { border-top: 1px dashed rgba(74, 85, 115, .35); } .ln.nx + .ln, .ln + .ln.nx { border-top: 0; }
+.lns { padding-top: 4px; }
+</style></head>
+<body>
+<div class="app" id="app"></div>
+<script src="../../../one-man-team/js/brand.js"></script>
+<script src="../../../one-man-team/js/levels/pack1.js"></script><script src="../../../one-man-team/js/levels/pack2.js"></script><script src="../../../one-man-team/js/levels/pack3.js"></script><script src="../../../one-man-team/js/levels/pack4.js"></script>
+<script src="../../../one-man-team/js/levels/pack5.js"></script><script src="../../../one-man-team/js/levels/pack6.js"></script><script src="../../../one-man-team/js/levels/pack7.js"></script><script src="../../../one-man-team/js/levels/pack8.js"></script>
+<script src="../../../one-man-team/js/levels/story.js"></script><script src="../../../one-man-team/js/levels/daily.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { IC, esc, daily: D, chapters, next: nx, cur, no, LV, story, situation } = M;
+  const page = new URLSearchParams(location.search).get('page') || 'cover';
+  const st = story(nx);
+  const ART = '<svg viewBox="0 0 320 196" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="320" height="196" fill="#2F7D4F"/><g fill="#2A7046"><rect y="0" width="320" height="34"/><rect y="68" width="320" height="34"/><rect y="136" width="320" height="34"/></g>' +
+    '<g fill="none" stroke="#FBF8F0" stroke-width="2.5" opacity=".9"><path d="M70-2v62h180V-2"/><path d="M122-2v24h76v-24"/><path d="M128 60a36 36 0 0 0 64 0"/></g>' +
+    '<g fill="none" stroke="#FBF8F0" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"><path d="M64 150c6-24 18-40 34-52"/><path d="M236 116c-6-22-24-38-48-50"/></g>' +
+    '<path d="M108 104l112-28" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>' +
+    '<g stroke="#14213D" stroke-width="2.5"><circle cx="160" cy="20" r="10" fill="#F2B705"/><circle cx="120" cy="74" r="11" fill="#14213D" stroke="#8EC5D6"/><circle cx="200" cy="88" r="11" fill="#14213D" stroke="#8EC5D6"/>' +
+    '<circle cx="94" cy="110" r="12" fill="#E4572E"/><circle cx="236" cy="70" r="12" fill="#E4572E" stroke-dasharray="5 4"/><circle cx="110" cy="100" r="5" fill="#FBF8F0"/></g>' +
+    '<circle cx="94" cy="110" r="18" fill="none" stroke="#F2B705" stroke-width="3"/>' +
+    '<g font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="14" text-anchor="middle" fill="#14213D"><text x="94" y="115">8</text><text x="236" y="75">9</text></g></svg>';
+  const sc = (st.score || '').replace('-', '–');
+
+  function cover() {
+    const dRow = D.open
+      ? '<button class="row"><span class="no"><small>No.</small><b>' + D.n + '</b></span><span><span class="t"><b>Daily Move</b><i>' + esc(D.name) + '</i></span>' +
+        '<span class="m">Gaffer <b>' + D.gaffer + 's</b> · This week</span>' + M.weekHtml() + '</span>' + IC.chev + '</button>'
+      : '<div class="row off"><span class="no">' + IC.lock + '</span><span><span class="t"><b>Daily Move</b><i>After season 1</i></span>' +
+        '<span class="m">A new move every day. <b>Win ' + D.left + ' more</b> to open it.</span></span></div>';
+    const sRow = '<button class="row"><span class="no pg"><small>Season</small><b>' + cur.n + '</b></span><span><span class="t"><b>' + esc(cur.name) + '</b></span>' +
+      '<span class="m">' + M.chStats(cur).won + ' of ' + cur.size + ' won · Season ' + cur.n + ' of 8</span><span class="mini">' +
+      chapters.map(c => '<i class="' + (c === cur ? 'cur' : !M.chStats(c).open ? 'shut' : '') + '"></i>').join('') + '</span></span>' + IC.chev + '</button>';
+    return '<section class="cover"><div class="c-top"><div class="strip"><span>Matchday programme</span><span>Issue ' + D.n + ' · ' + M.dateShort + '</span></div><button class="ib">' + IC.gear + '</button></div>' +
+      '<div class="c-wm"><span class="title">' + M.wordmark + '</span></div>' +
+      '<button class="story"><div class="art">' + ART + '<span class="kick">Today’s fixture</span>' + (sc ? '<span class="board sm"><span class="min">' + esc(st.minute) + '′</span><span class="sc">' + sc + '</span></span>' : '') + '</div>' +
+      '<div class="st-b"><span><small>No. ' + no(nx) + ' · ' + esc(st.match) + ' · ' + esc(cur.comp) + '</small><b>' + esc(LV[nx].name) + '</b><em>v ' + esc(st.opp) + '</em></span></div></button>' +
+      '<div class="inside"><div class="sh"><span class="lbl">In this issue</span><span class="lbl soft">' + IC.star.replace('class="st"', 'class="st" style="width:14px;height:14px;fill:#F2B705;stroke:#14213D;vertical-align:-2px"') + ' ' + M.total + ' of 180 stars</span></div>' + dRow + sRow + '</div></section>' +
+      '<div class="dock"><button class="cta"><b>Kick off</b><small>No. ' + no(nx) + ' · ' + esc(LV[nx].name) + '</small>' + IC.next + '</button></div>';
+  }
+  function contents() {
+    let h = '';
+    chapters.forEach(c => {
+      const s = M.chStats(c), shut = !s.open, isCur = c === cur;
+      const right = s.full ? '<span class="r"><i class="stamp">' + esc(c.word) + '</i>' + s.stars + '/' + c.size * 3 + '</span>' : shut ? IC.lock : '<span class="r">' + s.won + ' of ' + c.size + '</span>';
+      h += '<section class="cs' + (s.full ? ' done' : '') + (shut ? ' shut' : '') + '"><div class="cs-h"><span class="n">' + c.n + '</span><span><small>' + esc(c.comp) + ' · ' + c.size + ' fixtures</small><b>' + esc(c.name) + '</b></span>' + right + '</div>';
+      if (!s.full || isCur) {
+        h += '<div class="lns">';
+        for (let i = c.from; i <= c.to; i++) {
+          const r = M.rec(i), open = M.unlocked(i), isNx = i === nx;
+          h += '<div class="ln' + (isNx ? ' nx' : !open ? ' lock' : '') + '"><span class="k">' + no(i) + '</span><span class="nm">' + esc(LV[i].name) + '</span><span class="dots"></span>' +
+            (r != null ? M.stars(r) : isNx ? '<em>Next</em>' : !open ? IC.lock : '') + '</div>';
+        }
+        h += '</div>';
+      }
+      h += '</section>';
+    });
+    return '<header class="ct-h"><button class="ib">' + IC.next.replace('M4.5 12h14M13 6l6 6-6 6', 'M19.5 12h-14M11 6l-6 6 6 6') + '</button><span><span class="lbl">Issue ' + D.n + ' · the campaign</span><h1>Contents</h1></span>' +
+      '<span class="tally" style="flex:none">' + IC.star + '<span>' + M.total + '<small>/180</small></span></span></header><main class="scr ct" id="sc">' + h + '</main>' +
+      '<div class="dock"><button class="cta"><b>Kick off</b><small>No. ' + no(nx) + ' · ' + esc(LV[nx].name) + '</small>' + IC.next + '</button></div>';
+  }
+  document.getElementById('app').innerHTML = page === 'cover' ? cover() : contents();
+})();
+</script>
+</body></html>

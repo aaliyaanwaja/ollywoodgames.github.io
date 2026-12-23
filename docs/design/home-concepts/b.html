@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B: Today, Fixtures, Club</title>
+<link rel="stylesheet" href="../../../one-man-team/css/style.css">
+<link rel="stylesheet" href="common.css">
+<style>
+/* Concept B: three tabs at the foot of the screen, like the index tabs on a programme. Today (the default on opening):
+   the Daily Move, then the season and next fixture. Fixtures: the whole campaign. Club: options now, the club office later. */
+.day { margin: 16px 0 0; }
+.day .lbl { font-weight: 700; color: var(--ink-soft); }
+.day h1 { margin-top: 4px; white-space: nowrap; font: 400 30px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+
+.dl { position: relative; margin-top: 24px; background: var(--chalk); border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--shadow); }
+.dl .flag { position: absolute; top: -13px; left: 14px; z-index: 2; padding: 4px 8px; background: var(--ink); color: var(--chalk); border-radius: 3px;
+  font: 700 calc(13px * var(--ts))/1.1 var(--label); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-2deg); }
+.dl-main { width: 100%; display: flex; align-items: stretch; min-height: 108px; padding: 0; text-align: left; background: none; border: 0; border-bottom: 2px dashed var(--ink); }
+.dl-main .tk-stub { width: 76px; background: var(--mustard); border-right: 2px dashed var(--ink); border-radius: 4px 0 0 0; }
+.dl-main .tk-stub small { color: var(--ink); font-size: calc(13px * var(--ts)); } .dl-main .tk-stub b { font-size: 40px; }
+.dl-main .tk-body { padding: 14px 6px 12px 14px; gap: 4px; }
+.dl-main .tk-body small { font-size: calc(13px * var(--ts)); font-weight: 700; }
+.dl-main .tk-body b { font-size: 30px; line-height: 1; }
+.dl-main .tk-body em { font: 600 calc(14px * var(--ts))/1.2 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+.dl-main .tk-body em b { font: 700 calc(16px * var(--ts))/1 var(--label); color: var(--ink); letter-spacing: .04em; text-transform: none; }
+.dl-main .go { align-self: center; flex: none; width: 56px; height: 56px; margin: 0 14px 0 4px; display: grid; place-items: center; background: var(--mustard); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 2px 2px 0 var(--ink); }
+.dl-main .go .ic { width: 26px; height: 26px; stroke-width: 2.5; }
+.dl-wk { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; }
+.dl-wk > .lbl { flex: none; width: 58px; line-height: 1.25; font-weight: 700; color: var(--ink-soft); }
+.dl-wk .wk { flex: 1; }
+.dl.off { background: transparent; border-style: dashed; border-color: var(--ink-soft); box-shadow: none; }
+.dl.off .flag { background: var(--ink-soft); }
+.dl.off .dl-main { border-bottom-color: var(--ink-soft); }
+.dl.off .tk-stub { background: var(--paper-shade); border-color: var(--ink-soft); } .dl.off .tk-stub .ic { width: 30px; height: 30px; color: var(--ink-soft); }
+.dl.off .tk-body b { color: var(--ink-soft); }
+.dl.off .dl-wk p { margin: 0; font: 500 calc(14px * var(--ts))/1.35 var(--text); color: var(--ink-soft); } .dl.off .dl-wk p b { color: var(--ink); font-weight: 600; }
+
+/* the whole campaign in one row: eight seasons, the current one ringed, the rest to come greyed */
+.camp { width: 100%; margin-top: 8px; padding: 0; background: none; border: 0; text-align: left; }
+.camp-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.cs { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid var(--ink); border-radius: 4px; background: var(--mustard);
+  font: 400 18px/1 var(--display); }
+.cs small { font: 700 calc(11px * var(--ts))/1 var(--label); letter-spacing: .04em; }
+.cs.cur { background: var(--chalk); box-shadow: 0 0 0 3px var(--tomato); }
+.cs.shut { background: transparent; border-style: dashed; border-color: #8B93A7; color: var(--ink-soft); }
+.cs.shut .ic { width: 16px; height: 16px; }
+.camp-k { display: flex; justify-content: space-between; margin-top: 10px; font: 700 calc(14px * var(--ts))/1.2 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.camp-k b { color: var(--ink); font-weight: 700; } .camp-k span:last-child { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); } .camp-k .ic { width: 18px; height: 18px; }
+
+.hero { margin: 26px 0 0; min-height: 112px; }
+.hero .tk-body { gap: 3px; padding-right: 8px; }
+.hero .tk-body em { font: 500 calc(14px * var(--ts))/1.3 var(--text); font-style: normal; }
+.hero .flag { font-size: calc(13px * var(--ts)); }
+.hero .go { align-self: center; flex: none; width: 56px; height: 56px; margin: 0 12px 0 0; display: grid; place-items: center; background: var(--tomato); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 2px 2px 0 var(--ink); }
+.hero .go .ic { width: 26px; height: 26px; stroke-width: 2.5; }
+
+/* the tab bar */
+.tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 72px; padding: 0 12px 10px; background: var(--paper-shade); border-top: 2px solid var(--ink); }
+.tb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-top: -2px; padding: 0; background: transparent; border: 2px solid transparent; border-top: 0; border-radius: 0 0 6px 6px;
+  font: 700 calc(14px * var(--ts))/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.tb .ic { width: 26px; height: 26px; }
+.tb.on { background: var(--paper); border-color: var(--ink); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.tb.on::before { content: ""; position: absolute; top: 0; left: 18%; right: 18%; height: 5px; background: var(--tomato); border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 3px 3px; }
+.tb .pip { position: absolute; top: 9px; left: calc(50% + 8px); width: 14px; height: 14px; border-radius: 50%; background: var(--mustard); border: 2px solid var(--ink); }
+
+/* Fixtures tab: the season heading sticks while you scroll through it */
+.fx-sc { padding-top: 0; }
+.sea-h.pin { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 10px 16px 8px; background: var(--paper); }
+.sfold { margin-top: 12px; }
+.sfold b { font-size: 24px; }
+.sea { margin-top: 26px; }
+.fx-sc .hero { margin: 0 0 14px; }
+.jump { position: absolute; right: 16px; bottom: 86px; z-index: 6; display: none; }
+</style></head>
+<body>
+<div class="app" id="app"></div>
+<script src="../../../one-man-team/js/brand.js"></script>
+<script src="../../../one-man-team/js/levels/pack1.js"></script><script src="../../../one-man-team/js/levels/pack2.js"></script><script src="../../../one-man-team/js/levels/pack3.js"></script><script src="../../../one-man-team/js/levels/pack4.js"></script>
+<script src="../../../one-man-team/js/levels/pack5.js"></script><script src="../../../one-man-team/js/levels/pack6.js"></script><script src="../../../one-man-team/js/levels/pack7.js"></script><script src="../../../one-man-team/js/levels/pack8.js"></script>
+<script src="../../../one-man-team/js/levels/story.js"></script><script src="../../../one-man-team/js/levels/daily.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { IC, esc, daily: D, chapters, next: nx, cur, no, LV, story, situation } = M;
+  const tab = new URLSearchParams(location.search).get('tab') || 'today';
+  const st = story(nx);
+  const dateH = 'Wednesday 23 December';
+  const hero = '<button class="hero"><span class="flag">Next fixture</span><span class="tk-stub"><small>No.</small><b>' + no(nx) + '</b></span>' +
+    '<span class="tk-body"><small>' + esc(situation(nx)) + '</small><b>' + esc(LV[nx].name) + '</b><em>v ' + esc(st.opp) + '</em></span><span class="go">' + IC.next + '</span></button>';
+  const tabs = '<nav class="tabs">' + [['today', 'Today', IC.today], ['fixtures', 'Fixtures', IC.list], ['club', 'Club', IC.club]].map(t =>
+    '<button class="tb' + (t[0] === tab ? ' on' : '') + '">' + t[2] + t[1] + (t[0] === 'today' && D.open && tab !== 'today' ? '<i class="pip"></i>' : '') + '</button>').join('') + '</nav>';
+
+  function today() {
+    const dl = D.open
+      ? '<div class="dl"><span class="flag">Daily Move</span><button class="dl-main"><span class="tk-stub"><small>No.</small><b>' + D.n + '</b></span>' +
+        '<span class="tk-body"><small>' + D.players + '</small><b>' + esc(D.name) + '</b><em>Gaffer <b>' + D.gaffer + 's</b> · Best <b>–</b></em></span><span class="go">' + IC.next + '</span></button>' +
+        '<div class="dl-wk"><span class="lbl">This week</span>' + M.weekHtml() + '</div></div>'
+      : '<div class="dl off"><span class="flag">Daily Move</span><div class="dl-main"><span class="tk-stub">' + IC.lock + '</span>' +
+        '<span class="tk-body"><small>Opens after season 1</small><b>One move a day</b></span></div>' +
+        '<div class="dl-wk"><p>The same move for everyone, every day. <b>Win ' + D.left + ' more fixtures</b> to open it.</p></div></div>';
+    const camp = '<button class="camp"><div class="sh"><span class="lbl">Season ' + cur.n + ' of 8 · ' + esc(cur.comp) + '</span><span class="lbl soft">' + M.won + ' of 60 won</span></div><div class="camp-row">' +
+      chapters.map(c => { const s = M.chStats(c); return '<span class="cs' + (c === cur ? ' cur' : !s.open ? ' shut' : '') + '">' + (!s.open && c !== cur ? IC.lock : c.n) + '</span>'; }).join('') + '</div>' +
+      '<div class="camp-k"><span><b>' + esc(cur.name) + '</b></span><span>All fixtures' + IC.chev + '</span></div></button>';
+    return '<main class="scr"><div class="day"><span class="lbl">Today’s programme</span><h1>' + M.dateLong + '</h1></div>' + dl + hero + camp + '</main>';
+  }
+  function fixtures() {
+    let body = '', firstShut = true;
+    chapters.forEach(c => {
+      const s = M.chStats(c);
+      if (s.full && c !== cur) { body += '<button class="sfold"><span class="lbl soft">Season ' + c.n + ' · ' + c.size + ' fixtures · ' + s.stars + '/' + c.size * 3 + ' stars</span><b>' + esc(c.name) + '</b><i class="sstamp">' + esc(c.word) + '</i></button>'; return; }
+      let h = M.seasonHtml(c, { firstShut: !s.open && firstShut, skip: c === cur ? nx : -1, before: c === cur ? hero : '' });
+      if (c === cur) h = h.replace('class="sea-h"', 'class="sea-h pin" id="cur"');
+      body += h; if (!s.open) firstShut = false;
+    });
+    return '<main class="scr fx-sc" id="sc">' + body + '</main>';
+  }
+  document.getElementById('app').innerHTML = M.topbar(false) + (tab === 'today' ? today() : fixtures()) + tabs;
+  if (tab !== 'today') { const sc = document.getElementById('sc'), h = document.getElementById('cur'); sc.scrollTop = h.parentNode.offsetTop - 0; }
+})();
+</script>
+</body></html>

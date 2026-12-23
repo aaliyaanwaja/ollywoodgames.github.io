@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Anton; src: url("../../ollywoodgames.github.io/one-man-team/fonts/anton-latin-400-normal.woff2"); }
+@font-face { font-family: BC; font-weight: 700; src: url("../../ollywoodgames.github.io/one-man-team/fonts/barlow-condensed-latin-700-normal.woff2"); }
+@font-face { font-family: BC; font-weight: 600; src: url("../../ollywoodgames.github.io/one-man-team/fonts/barlow-condensed-latin-600-normal.woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../../ollywoodgames.github.io/one-man-team/fonts/barlow-latin-500-normal.woff2"); }
+* { box-sizing: border-box; margin: 0; }
+body { background: #E6DCC3; color: #14213D; font: 500 22px/1.4 Barlow, sans-serif; padding: 56px 64px 64px; display: inline-block; }
+.strip { display: flex; justify-content: space-between; padding: 6px 0; border-block: 3px solid #14213D; font: 700 20px/1.2 BC; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin-top: 22px; font: 400 64px/1 Anton; text-transform: uppercase; letter-spacing: .01em; }
+h1 i { font-style: normal; color: #E4572E; }
+.lede { max-width: 1500px; margin-top: 12px; font-size: 24px; }
+.row { display: flex; gap: 48px; margin-top: 40px; align-items: flex-start; }
+figure { width: var(--w, 600px); }
+figure img { display: block; width: 100%; border: 3px solid #14213D; border-radius: 28px; box-shadow: 8px 8px 0 #14213D; background: #F2EAD8; }
+figcaption { margin-top: 22px; }
+figcaption b { display: block; font: 700 26px/1.1 BC; letter-spacing: .06em; text-transform: uppercase; }
+figcaption span { display: block; margin-top: 6px; font-size: 20px; line-height: 1.35; color: #4A5573; }
+.tag { display: inline-block; margin-right: 10px; padding: 2px 10px; background: #F2B705; border: 2px solid #14213D; border-radius: 4px; font: 700 20px/1.3 BC; letter-spacing: .1em; vertical-align: 3px; }
+.tag.r { background: #E4572E; }
+</style></head>
+<body><div id="b"></div>
+<script>
+const P = new URLSearchParams(location.search), d = JSON.parse(P.get('d'));
+document.getElementById('b').innerHTML = '<div class="strip"><span>One-Man Team · home screen redesign</span><span>' + d.strip + '</span></div>' +
+  '<h1>' + d.title + '</h1><p class="lede">' + d.lede + '</p><div class="row" style="--w:' + (d.w || 600) + 'px">' +
+  d.shots.map(s => '<figure><img src="../' + s.img + '"><figcaption><b>' + (s.tag ? '<span class="tag' + (s.red ? ' r' : '') + '">' + s.tag + '</span>' : '') + s.cap + '</b><span>' + s.note + '</span></figcaption></figure>').join('') + '</div>';
+</script></body></html>

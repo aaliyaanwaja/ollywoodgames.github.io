@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A: Matchday hub</title>
+<link rel="stylesheet" href="../../../one-man-team/css/style.css">
+<link rel="stylesheet" href="common.css">
+<style>
+/* Concept A: one page in a fixed order. Today's two tickets always come first; past seasons fold into one honours line,
+   so the season being played always sits directly below Today and nothing needs to scroll on opening. */
+.today { margin-top: 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tc { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; background: var(--chalk); border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--shadow); }
+.tc-f { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 40px; padding: 0 10px; border-bottom: 2px dashed var(--ink); border-radius: 4px 4px 0 0; }
+.tc-f::before, .tc-f::after { content: ""; position: absolute; bottom: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.tc-f::before { left: -10px; clip-path: inset(-1px -1px -1px 8px); } .tc-f::after { right: -10px; clip-path: inset(-1px 8px -1px -1px); }
+.tc-f .lbl { color: var(--ink); font-weight: 700; letter-spacing: .08em; }
+.tc-f b { font: 400 22px/1 var(--display); }
+.daily .tc-f { background: var(--mustard); } .fixture .tc-f { background: var(--tomato); }
+.tc-b { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 10px 10px; }
+.tc-b small { font: 700 calc(13px * var(--ts))/1.15 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.tc-b h3 { margin: 0; min-height: 48px; font: 400 24px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.tc-b p { margin: 0; font: 500 calc(14px * var(--ts))/1.3 var(--text); }
+.tc-m { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tc-m > span { display: flex; flex-direction: column; gap: 3px; }
+.tc-m small { font-size: calc(13px * var(--ts)); }
+.tc-m b { font: 400 22px/1 var(--display); letter-spacing: .02em; }
+.tc-b p.opp { margin-top: auto; padding-top: 8px; }
+.tc-b p.opp + p { color: var(--ink-soft); font-size: calc(14px * var(--ts)); }
+.tc-go { display: flex; align-items: center; justify-content: space-between; height: 48px; margin: 0 10px 12px; padding: 0 10px 0 12px; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--ink);
+  font: 700 calc(18px * var(--ts))/1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
+.daily .tc-go { background: var(--mustard); } .fixture .tc-go { background: var(--tomato); }
+.tc-go .ic { width: 22px; height: 22px; stroke-width: 2.5; }
+/* the locked Daily Move keeps its place and shape, dashed */
+.tc.off { background: transparent; border-style: dashed; border-color: var(--ink-soft); box-shadow: none; }
+.tc.off .tc-f { background: var(--paper-shade); border-bottom-color: var(--ink-soft); }
+.tc.off .tc-f::before, .tc.off .tc-f::after { display: none; }
+.tc.off h3, .tc.off .tc-f .lbl { color: var(--ink-soft); }
+.tc.off .tc-go { justify-content: flex-start; gap: 8px; background: transparent; border-style: dashed; border-color: var(--ink-soft); box-shadow: none; color: var(--ink-soft); font-size: calc(15px * var(--ts)); }
+.tc.off .tc-go .ic { width: 18px; height: 18px; stroke-width: 2; }
+.tc.off .tc-b p { margin-top: auto; padding-top: 8px; color: var(--ink-soft); }
+.tc.off .tc-b p b { color: var(--ink); font-weight: 600; }
+.tc .nolink { height: 48px; margin: 0 10px 12px; display: flex; align-items: center; gap: 8px; font: 700 calc(15px * var(--ts))/1.1 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); border-top: 1px dashed var(--ink-soft); }
+.tc .nolink .ic { width: 20px; height: 20px; }
+.week .note { flex: 1; font: 500 calc(14px * var(--ts))/1.35 var(--text); color: var(--ink-soft); }
+
+.week { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--chalk); border: 2px solid var(--ink); border-left: 6px solid var(--mustard); border-radius: 6px; }
+.week.off { background: transparent; border-style: dashed; border-color: var(--ink-soft); border-left: 6px solid var(--paper-shade); }
+.week > .lbl { flex: none; width: 70px; line-height: 1.25; font-weight: 700; }
+.week .wk { flex: 1; }
+
+.hon { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 12px; text-align: left; background: var(--paper-shade); border: 2px solid var(--ink); border-radius: 6px; }
+.hon > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.hon .lbl { color: var(--ink-soft); font-weight: 700; }
+.hon .stamps { display: flex; flex-wrap: wrap; gap: 6px; }
+.hon .stamp { transform: none; box-shadow: none; }
+.hon .stamp:nth-child(2) { transform: rotate(-2deg); } .hon .stamp:nth-child(3) { transform: rotate(1.5deg); }
+.hon .ic { width: 22px; height: 22px; }
+.sea { margin-top: 24px; }
+.hon + .sea { margin-top: 20px; }
+</style></head>
+<body>
+<div class="app" id="app"></div>
+<script src="../../../one-man-team/js/brand.js"></script>
+<script src="../../../one-man-team/js/levels/pack1.js"></script><script src="../../../one-man-team/js/levels/pack2.js"></script><script src="../../../one-man-team/js/levels/pack3.js"></script><script src="../../../one-man-team/js/levels/pack4.js"></script>
+<script src="../../../one-man-team/js/levels/pack5.js"></script><script src="../../../one-man-team/js/levels/pack6.js"></script><script src="../../../one-man-team/js/levels/pack7.js"></script><script src="../../../one-man-team/js/levels/pack8.js"></script>
+<script src="../../../one-man-team/js/levels/story.js"></script><script src="../../../one-man-team/js/levels/daily.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { IC, esc, daily: D, chapters, next, cur, no, LV, story, situation } = M;
+  const nx = next, st = story(nx);
+  const dailyCard = D.open
+    ? '<button class="tc daily"><span class="tc-f"><span class="lbl">Daily Move</span><b>' + D.n + '</b></span>' +
+      '<span class="tc-b"><small>' + D.players + '</small><h3>' + esc(D.name) + '</h3><span class="tc-m"><span><small>Gaffer</small><b>' + D.gaffer + 's</b></span><span><small>Your best</small><b>–</b></span></span></span>' +
+      '<span class="tc-go">Play' + IC.next + '</span></button>'
+    : '<div class="tc daily off"><span class="tc-f"><span class="lbl">Daily Move</span>' + IC.lock + '</span>' +
+      '<span class="tc-b"><small>Opens after season 1</small><h3>A new move every day</h3><p><b>Win ' + D.left + ' more</b> to open it.</p></span>' +
+      '<span class="nolink">' + IC.lock + 'Locked</span></div>';
+  const fixCard = '<button class="tc fixture"><span class="tc-f"><span class="lbl">Next fixture</span><b>' + no(nx) + '</b></span>' +
+    '<span class="tc-b"><small>' + esc(situation(nx)) + '</small><h3>' + esc(LV[nx].name) + '</h3><p class="opp">v ' + esc(st.opp) + '</p><p>Season ' + cur.n + ' · ' + M.chStats(cur).won + ' of ' + cur.size + ' won</p></span>' +
+    '<span class="tc-go">Kick off' + IC.next + '</span></button>';
+  const week = '<div class="week' + (D.open ? '' : ' off') + '"><span class="lbl' + (D.open ? '' : ' soft') + '">Daily Move this week</span>' + (D.open ? M.weekHtml() : '<span class="note">Your week of Daily Moves starts here, Monday to Sunday.</span>') + '</div>';
+
+  const past = chapters.filter(c => M.chStats(c).full && c !== cur);
+  let hon = '';
+  if (past.length) {
+    const g = past.reduce((a, c) => a + M.chStats(c).stars, 0), n = past.reduce((a, c) => a + c.size, 0);
+    hon = '<button class="hon"><span><span class="lbl">Seasons 1–' + past.length + ' · ' + g + ' of ' + n * 3 + ' stars</span><span class="stamps">' +
+      past.map(c => '<i class="stamp">' + esc(c.word) + '</i>').join('') + '</span></span>' + IC.down + '</button>';
+  }
+  let body = '', firstShut = true;
+  chapters.forEach(c => {
+    if (past.indexOf(c) >= 0) return;
+    const st = M.chStats(c);
+    body += M.seasonHtml(c, { firstShut: !st.open && firstShut });
+    if (!st.open) firstShut = false;
+  });
+  document.getElementById('app').innerHTML =
+    M.topbar(true) +
+    '<main class="scr"><section class="today"><div class="sh"><span class="lbl">Today’s matchday</span><span class="lbl soft">' + M.dateShort + '</span></div>' +
+    '<div class="pair">' + dailyCard + fixCard + '</div>' + week + '</section>' + hon + body + '</main>';
+})();
+</script>
+</body></html>
