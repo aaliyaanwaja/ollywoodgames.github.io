@@ -293,9 +293,14 @@
       ? (chase >= 0 ? '<b>Chase the stars</b><small>No. ' + no(chase) + ' · ' + esc(LEVELS[chase].name) + '</small>' : '<b>Play it again</b><small>Every star collected</small>')
       : '<b>' + (won ? 'Next fixture' : 'Kick off') + '</b><small>No. ' + no(nx) + ' · ' + esc(LEVELS[nx].name) + '</small>';
     // Every season still to come is shown, greyed and locked, so the whole programme is visible from the start.
-    let body = '', firstShut = true;
+    // The Daily Move ticket sits just above the season being played, so it is the first thing on screen on opening.
+    let body = '', firstShut = true, dailyPlaced = false;
+    const curFix = nx >= 0 ? nx : chase >= 0 ? chase : -1;
     chapters().forEach(ch => {
-      if (unlocked(ch.from) || rec(ch.from)) { body += seasonHtml(ch, nx); return; }
+      if (unlocked(ch.from) || rec(ch.from)) {
+        if (!dailyPlaced && curFix >= ch.from && curFix <= ch.to) { body += '<div id="daily"></div>'; dailyPlaced = true; }
+        body += seasonHtml(ch, nx); return;
+      }
       const n = ch.to - ch.from + 1;
       const lbl = firstShut ? 'Season ' + ch.n + ' · finish season ' + (ch.n - 1) + ' to open' : 'Season ' + ch.n + ' · ' + n + ' fixtures';
       let stubs = '';
@@ -313,7 +318,7 @@
       '<div class="scroll" id="scroll"><header class="mast"><div class="strip"><span>Official matchday programme</span><span>' + esc(club) + '</span></div>' +
       '<div class="mast-main"><h1 class="title" id="brand">' + mastHtml() + '</h1><button class="ib" id="bOpt" aria-label="Options">' + IC.gear + '</button></div>' +
       '<div class="tally"><span>' + IC.star + '<b>' + total + '</b> of ' + LEVELS.length * 3 + ' stars</span></div></header>' +
-      '<div id="daily"></div><div class="path">' + body + '</div>' +
+      (dailyPlaced ? '' : '<div id="daily"></div>') + '<div class="path">' + body + '</div>' +
       (CFG.rate ? '<button class="btn" id="rtb" style="width:100%;margin-top:14px">Your ratings: copy and send</button>' : '') +
       '<p class="foot">' + (nx < 0 ? 'Every fixture won. The stars are still there to be had. ' : '') + (save.all ? 'All fixtures unlocked for testing.' : '') + '</p></div>' +
       '<div class="dock"><div id="note" role="status"></div><button class="cta" id="cta">' + cta + IC.next + '</button></div>';
@@ -337,8 +342,8 @@
     const sc = $('scroll');
     if (tgt) {
       const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-      const sea = tgt.closest('.sea');
-      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (sea ? top(sea) : top(tgt)) - 64);
+      const sea = tgt.closest('.sea'), dl = $('daily'), anchor = dl && dl.firstChild && dl.closest('.path') ? dl : sea;
+      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (anchor ? top(anchor) : top(tgt)) - 72);
     }
     // The slim header: shown once the masthead has scrolled away, so the home screen never reads as just a list.
     $('bOpt2').onclick = () => { SFX.tap(); showOptions(); };
