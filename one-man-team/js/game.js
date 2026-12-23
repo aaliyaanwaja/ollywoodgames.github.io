@@ -298,7 +298,10 @@
       if (unlocked(ch.from) || rec(ch.from)) { body += seasonHtml(ch, nx); return; }
       const n = ch.to - ch.from + 1;
       const lbl = firstShut ? 'Season ' + ch.n + ' · finish season ' + (ch.n - 1) + ' to open' : 'Season ' + ch.n + ' · ' + n + ' fixtures';
-      body += '<div class="sshut' + (firstShut ? '' : ' later') + '" aria-label="' + esc('Season ' + ch.n + ', ' + ch.name + ', locked') + '"><span class="lbl soft">' + lbl + '</span><b>' + esc(ch.name) + '</b>' + IC.lock + '</div>';
+      let stubs = '';
+      for (let i = ch.from; i <= ch.to; i++) stubs += stubHtml(i);   // locked stubs: tapping says which fixture to win first
+      body += '<section class="sea shut" aria-label="' + esc('Season ' + ch.n + ', ' + ch.name + ', locked') + '"><div class="sea-h"><span class="lbl soft">' + lbl + '</span>' +
+        '<h2>' + esc(ch.name) + '</h2>' + IC.lock + '</div><div class="stubs">' + stubs + '</div></section>';
       firstShut = false;
     });
     const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
