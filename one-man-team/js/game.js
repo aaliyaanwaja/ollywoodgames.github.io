@@ -329,8 +329,14 @@
     screen('home');
     SFX.ambience(true);
     const tgt = document.querySelector('#home .hero') || (chase >= 0 && document.querySelector('#home [data-l="' + chase + '"]'));
+    // Open on the season being played: if the next fixture isn't already on screen, scroll so that season's heading
+    // sits at the top. On season 1 the hero is usually visible already, so the Daily Move card above stays in view.
     const sc = $('scroll');
-    if (tgt && tgt.offsetTop + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, tgt.offsetTop + tgt.offsetHeight + 56 - sc.clientHeight);
+    if (tgt) {
+      const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+      const sea = tgt.closest('.sea');
+      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (sea ? top(sea) : top(tgt)) - 12);
+    }
   }
 
   /* ---------- options, how to play, reset ---------- */
