@@ -500,6 +500,7 @@ pre.log { margin: 12px 0 0; padding: 12px; background: var(--chalk); border: 2px
 .stub.shake, .hero.shake { animation: shake .28s ease-out; }
 .sshut { position: relative; margin-top: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; border: 2px dashed var(--ink-soft); border-radius: 6px; color: var(--ink-soft); }
 .sshut b { font: 400 26px/1 var(--display); text-transform: uppercase; } .sshut .ic { position: absolute; right: 14px; top: 50%; margin-top: -12px; }
+.sshut { padding-right: 48px; } .sshut.later { margin-top: 10px; } .sshut.later b { font-size: 22px; }
 .more { display: flex; align-items: center; gap: 12px; margin-top: 18px; text-align: center; font: 700 calc(16px * var(--ts)) / 1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
 .more::before, .more::after { content: ""; flex: 1; border-top: 2px solid var(--ink); }
 .foot:empty { display: none; }

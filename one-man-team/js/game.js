@@ -292,13 +292,15 @@
     const cta = nx < 0
       ? (chase >= 0 ? '<b>Chase the stars</b><small>No. ' + no(chase) + ' · ' + esc(LEVELS[chase].name) + '</small>' : '<b>Play it again</b><small>Every star collected</small>')
       : '<b>' + (won ? 'Next fixture' : 'Kick off') + '</b><small>No. ' + no(nx) + ' · ' + esc(LEVELS[nx].name) + '</small>';
-    let body = '', shut = 0, firstShut = null;
+    // Every season still to come is shown, greyed and locked, so the whole programme is visible from the start.
+    let body = '', firstShut = true;
     chapters().forEach(ch => {
-      if (unlocked(ch.from) || rec(ch.from)) body += seasonHtml(ch, nx);
-      else if (!firstShut) firstShut = ch; else shut++;
+      if (unlocked(ch.from) || rec(ch.from)) { body += seasonHtml(ch, nx); return; }
+      const n = ch.to - ch.from + 1;
+      const lbl = firstShut ? 'Season ' + ch.n + ' · finish season ' + (ch.n - 1) + ' to open' : 'Season ' + ch.n + ' · ' + n + ' fixtures';
+      body += '<div class="sshut' + (firstShut ? '' : ' later') + '" aria-label="' + esc('Season ' + ch.n + ', ' + ch.name + ', locked') + '"><span class="lbl soft">' + lbl + '</span><b>' + esc(ch.name) + '</b>' + IC.lock + '</div>';
+      firstShut = false;
     });
-    if (firstShut) body += '<div class="sshut"><span class="lbl soft">Season ' + firstShut.n + ' · finish season ' + (firstShut.n - 1) + ' to open</span><b>' + esc(firstShut.name) + '</b>' + IC.lock + '</div>';
-    if (shut) body += '<p class="more">' + (shut === 1 ? 'One more season' : (['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][shut] || shut) + ' more seasons') + ' in the programme</p>';
     const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
     $('home').className = 'screen';
     $('home').innerHTML =
