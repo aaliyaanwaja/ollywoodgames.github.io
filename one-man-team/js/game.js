@@ -101,6 +101,7 @@
   const starsFor = (i, t) => { const g = parOf(i, 1.2), p = parOf(i, 1.5); return !p ? 1 : t <= g ? 3 : t <= p ? 2 : 1; };
   // saves from before this rule were graded on retries: regrade them from the stored times
   LEVELS.forEach((_, i) => { const r = save.done[lid(i)]; if (r && r.time) r.stars = Math.min(starsFor(i, r.time), r.slow ? 2 : 3); });
+  if (save.dailyIntro == null && save.daily && Object.keys(save.daily).length && LEVELS.length > 4 && (rec(3) || owed(3) || (save.reach || 0) >= 4)) save.dailyIntro = true;
   const totalStars = () => LEVELS.reduce((a, _, i) => a + (rec(i) ? rec(i).stars : 0), 0);
   SFX.set(save.sound, save.haptics);
   /* Text size (Standard / Large) and Reduce motion (follow the phone / On). CSS reads two classes on <html>; the canvas
@@ -220,117 +221,218 @@
   function hideOv() { $('ov').className = 'ov'; $('card').innerHTML = ''; $('card').removeAttribute('style'); $('dragchip').className = ''; delete $('ov').dataset.pause; }
   const ovOpen = () => $('ov').classList.contains('on');
 
-  /* ---------- first launch: the programme cover ---------- */
-  const COVER_ART =
-    '<div class="cover-art"><svg viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
-    '<rect width="320" height="320" fill="#2F7D4F"/><g fill="#2A7046"><rect y="40" width="320" height="40"/><rect y="120" width="320" height="40"/><rect y="200" width="320" height="40"/><rect y="280" width="320" height="40"/></g>' +
-    '<g fill="none" stroke="#FBF8F0" stroke-width="2.5" opacity=".9"><path d="M60-10v100h200V-10"/><path d="M116-10v40h88v-40"/><path d="M118 90a44 44 0 0 0 84 0"/></g>' +
-    '<g fill="none" stroke="#FBF8F0" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"><path d="M52 300c4-28 16-52 36-72"/><path d="M240 138c-4-26-26-46-54-62"/></g>' +
-    '<path d="M118 200l104-44" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>' +
-    '<g stroke="#14213D" stroke-width="2.5"><circle cx="160" cy="34" r="11" fill="#F2B705"/><circle cx="118" cy="112" r="12" fill="#14213D" stroke="#8EC5D6"/><circle cx="204" cy="122" r="12" fill="#14213D" stroke="#8EC5D6"/>' +
-    '<circle cx="96" cy="214" r="13" fill="#E4572E"/><circle cx="240" cy="150" r="13" fill="#E4572E" stroke-dasharray="5 4"/><circle cx="114" cy="200" r="5.5" fill="#FBF8F0"/></g>' +
-    '<circle cx="96" cy="214" r="19" fill="none" stroke="#F2B705" stroke-width="3"/>' +
-    '<g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="15" text-anchor="middle" fill="#14213D"><text x="96" y="219.3">8</text><text x="240" y="155.3">9</text></g></svg></div>';
-  function showCover() {
-    state = 'home'; hideOv(); sim = null; rsim = null;
-    $('home').className = 'screen cover';
-    $('home').innerHTML =
-      '<div class="cv-in"><div class="strip"><span>Official matchday programme</span><span>Issue No. 1</span></div>' +
-      '<h1 class="title big">' + titleHtml() + '</h1>' +
-      '<p class="strap">You are the whole team.<br>One player at a time.</p>' + COVER_ART +
-      '<p class="cv-note">Play the pass. Then go back and be the one who runs onto it.</p></div>' +
-      '<div class="dock"><button class="cta" id="cta"><b>Kick off</b><small>The coach talks you through move one</small></button>' +
-      '<p class="by">A game by ' + esc(STUDIO) + '</p></div>';
-    $('cta').onclick = () => { SFX.tap(); SFX.whistle(); save.cover = true; persist(); if (save.practised || !PRACTICE.length) startLevel(0); else startPractice(0); };
-    screen('home');
-  }
-
-  /* ---------- home: one season at a time ---------- */
+  /* ---------- home: the matchday programme cover (docs/design/home-concepts on the home-concepts branch, concept C v2) ----------
+     One page that does not scroll on a phone: masthead, the cover story, "In this issue", the dock. The cover story is
+     always the next thing to do: the welcome and the drills for a new player; the next fixture while season 1 is being
+     learnt; from season 2 the day's Daily Move until it is won, then the next fixture again. Every season and fixture,
+     greyed until it opens, is on the Contents page (the season row). */
   let taps = 0, noteT = 0;
   const unfolded = {};
-  function homeNote(t) { const el = $('note'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => el.classList.remove('on'), 2200); }
+  function homeNote(t) { const el = (ovOpen() && $('pnote')) || $('note'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => el.classList.remove('on'), 2400); }
   const seasonWord = ch => String(LEVELS[ch.from].seasonWord || 'Complete');
   function situation(lv) {
     const st = story(lv); if (!st) return '';
     const sc = parseScore(st.score);
     return [st.match, st.minute != null && st.minute !== '' ? st.minute + '′' : '', sc ? fmtScore(sc) : ''].filter(Boolean).map(esc).join(' · ');
   }
-  function heroHtml(i) {
-    const lv = LEVELS[i], st = story(lv);
-    return '<button class="hero" data-l="' + i + '" aria-label="' + esc('Next fixture, No. ' + (i + 1) + ', ' + lv.name) + '"><span class="flag">Next fixture</span>' +
-      '<span class="tk-stub"><small>No.</small><b>' + no(i) + '</b></span><span class="tk-body"><small>' + situation(lv) + '</small><b>' + esc(lv.name) + '</b>' +
-      (st && st.opp ? '<em>v ' + esc(st.opp) + '</em>' : '') + '</span></button>';
+  // a new player: no drills, nothing won (an old save that skipped the drills but won a fixture is past this)
+  const isNew = () => !save.practised && !wins() && PRACTICE.length > 0 && !save.all && !CFG.unlock;
+  const s1Left = () => { const c = chapters()[0]; let n = 0; for (let i = c.from; i <= c.to; i++) if (!rec(i) && !owed(i)) n++; return n; };
+  function shake(el) { SFX.deny(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  /* what the home is about right now */
+  function homeState() {
+    const t = today(), d = dailyUnlocked() ? dailyOf(t) : null, dWon = !!(d && dailyRec(t));
+    const nx = nextLevel(); let chase = -1; if (nx < 0) chase = LEVELS.findIndex((_, i) => rec(i) && rec(i).stars < 3);
+    const fx = nx >= 0 ? nx : chase >= 0 ? chase : 0;
+    const lead = isNew() ? 'welcome' : d && !dWon ? 'daily' : 'fixture';
+    return { t, d, dWon, nx, chase, fx, lead };
   }
-  function stubHtml(i) {
-    const lv = LEVELS[i], r = rec(i), open = unlocked(i);
-    const end = r ? stars(r.stars) : !open ? IC.lock : owed(i) ? '<i class="owed">Left open</i>' : '';
-    return '<button class="stub' + (open || r ? '' : ' lock') + (r ? ' done' : '') + '" data-l="' + i + '" aria-label="' + esc('Fixture ' + (i + 1) + ', ' + lv.name + (open ? (r ? ', ' + r.stars + ' of 3 stars' : ', not won yet') : ', locked')) + '">' +
-      '<b>' + no(i) + '</b><span>' + esc(lv.name) + '</span>' + end + '</button>';
+  const kickHtml = (cls, t) => '<span class="hc-kick ' + cls + '">' + t + '</span>';
+  function fixtureStory(H) {
+    const i = H.fx, lv = LEVELS[i], st = story(lv), ch = chapterOf(i), sc = scoreHtml(lv, false), r = rec(i);
+    const tag = H.nx >= 0 ? 'Next fixture' : H.chase >= 0 ? 'Stars to chase' : 'Friendly';
+    const small = ['No. ' + no(i), st && st.match, st && st.comp].filter(Boolean).map(esc).join(' · ');
+    let lead = '';
+    if (H.nx >= 0 && ch.n === 1) lead = 'The coach is with you until the end of season 1.';
+    else if (H.nx < 0 && r) lead = H.chase >= 0 ? 'Best ' + r.time.toFixed(1) + 's. Third star at ' + parOf(i, 1.2).toFixed(1) + 's.' : 'Every star won. Play any fixture again from the contents.';
+    else if (owed(i)) lead = 'Left open earlier. Win it to put it right.';
+    return '<div class="hc-story"><button class="hc-main" id="story" aria-label="' + esc(tag + ', No. ' + (i + 1) + ', ' + lv.name) + '"><span class="hc-art">' + lineupSvg(lv, true) + kickHtml('', tag) +
+      (sc ? '<span class="board sm">' + sc + '</span>' : '') + '</span><span class="hc-b"><span class="hc-t"><small>' + small + '</small><b>' + esc(lv.name) + '</b>' +
+      (st && st.opp ? '<em>v ' + esc(st.opp) + '</em>' : '') + (lead ? '<span class="hc-lead soft">' + esc(lead) + '</span>' : '') + '</span><span class="hc-go">' + IC.next + '</span></span></button></div>';
   }
-  function seasonHtml(ch, nx) {
-    const n = ch.to - ch.from + 1; let won = 0, got = 0;
-    for (let i = ch.from; i <= ch.to; i++) if (rec(i)) { won++; got += rec(i).stars; }
-    const st = story(LEVELS[ch.from]), comp = st && st.comp ? st.comp : '';
-    const done = won === n;
-    if (done && !unfolded[ch.n]) {   // a finished season folds into one card with its stamp
-      return '<button class="sfold" data-s="' + ch.n + '" aria-expanded="false"><span class="lbl soft">Season ' + ch.n + ' · ' + n + ' fixtures · ' + got + '/' + n * 3 + ' stars</span>' +
-        '<b>' + esc(ch.name) + '</b><i class="sstamp">' + esc(seasonWord(ch)) + '</i></button>';
+  function dailyStory(H) {
+    const d = H.d, lv = d.level, r = dailyRec(H.t), n = lv.order.length;
+    const players = (['', 'One player', 'Two players', 'Three players', 'Four players', 'Five players', 'Six players'][n] || n + ' players');
+    const first = !save.daily || !Object.keys(save.daily).length;
+    const lead = r ? 'Your best today ' + r.t.toFixed(1) + 's in ' + r.takes + (r.takes === 1 ? ' take' : ' takes') + '. Beat it, or the gaffer.'
+      : first ? 'New today: the same move for everyone. Take as many goes as you like.' : '';
+    return '<div class="hc-story daily"><button class="hc-main" id="story" aria-label="' + esc('Daily Move number ' + d.n + ', ' + lv.name) + '"><span class="hc-art">' + lineupSvg(lv, true) + kickHtml('mustard', 'Daily Move · No. ' + d.n) +
+      '<span class="hc-gaf"><small>Gaffer</small><b>' + (Math.ceil(d.bot * 12) / 10).toFixed(1) + 's</b></span></span>' +
+      '<span class="hc-b"><span class="hc-t"><small>Today’s move · ' + players + '</small><b>' + esc(lv.name) + '</b>' + (lead ? '<span class="hc-lead">' + esc(lead) + '</span>' : '') + '</span>' +
+      '<span class="hc-go mustard">' + IC.next + '</span></span></button>' + (first ? '' : '<div class="hc-wk"><span class="lbl soft">This week</span>' + weekHtml(H.t, true) + '</div>') + '</div>';
+  }
+  function welcomeStory() {
+    const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
+    const steps = [['4 drills', 1], ['Fixture 1', 0], ['Season 1', 0], ['Daily Move', 0]];
+    return '<div class="hc-story"><button class="hc-main" id="story" aria-label="Start the drills"><span class="hc-art">' + lineupSvg(LEVELS[0], true) + kickHtml('sky', 'Start here') + '</span>' +
+      '<span class="hc-b"><span class="hc-t"><small>Welcome to ' + esc(club) + '</small><b>You are the whole team</b>' +
+      '<span class="hc-lead">Play the pass. Then go back and be the player who runs onto it. Every player, one at a time, until the last one scores.</span>' +
+      '<span class="hc-steps" aria-hidden="true">' + steps.map(s => '<span class="' + (s[1] ? 'on' : '') + '"><i></i><small>' + s[0] + '</small></span>').join('') + '</span></span></span></button></div>';
+  }
+  const row = (id, box, title, tag, meta, extra, cls, tap) =>
+    (tap ? '<button class="hc-row' + (cls ? ' ' + cls : '') + '" id="' + id + '">' : '<div class="hc-row' + (cls ? ' ' + cls : '') + '" id="' + id + '" role="note">') +
+    '<span class="hc-no">' + box + '</span><span class="hc-rt"><span class="hc-h"><b>' + title + '</b>' + (tag ? '<i>' + tag + '</i>' : '') + '</span>' +
+    (meta ? '<span class="hc-m">' + meta + '</span>' : '') + (extra || '') + '</span>' + (tap ? IC.next.replace('class="ic"', 'class="ic hc-chev"') + '</button>' : '</div>');
+  const boxHtml = (cls, a, b) => '<span class="hc-box ' + cls + '"><small>' + a + '</small><b>' + b + '</b></span>';
+  function dailyRow(H) {
+    if (!dailyUnlocked()) {
+      const c = chapters()[0], left = s1Left();
+      const meter = '<span class="hc-meter" aria-hidden="true">' + Array.from({ length: c.to - c.from + 1 }, (_, k) => '<i class="' + (rec(c.from + k) || owed(c.from + k) ? 'on' : '') + '"></i>').join('') + '</span>';
+      return row('dRow', '<span class="hc-box off">' + IC.lock + '</span>', 'Daily Move', 'After season 1',
+        'A new move every day, the same for everyone. <b>Win ' + left + ' more</b> to open it.', isNew() ? '' : meter, 'off sentence', false);
     }
-    let h = '<section class="sea"><div class="sea-h"' + (done ? ' data-s="' + ch.n + '" role="button" tabindex="0" aria-expanded="true"' : '') + '><span class="lbl soft">Season ' + ch.n + (comp ? ' · ' + esc(comp) : '') + '</span>' +
-      '<h2>' + esc(ch.name) + '</h2><span class="won">' + (done ? got + '/' + n * 3 + ' stars' : won + ' of ' + n + ' won') + '</span></div>' +
-      '<div class="prog" aria-hidden="true">' + Array.from({ length: n }, (_, k) => '<i class="' + (rec(ch.from + k) ? 'on' : '') + '"></i>').join('') + '</div>';
-    let rest = '';
-    for (let i = ch.from; i <= ch.to; i++) { if (i === nx) h += heroHtml(i); else rest += stubHtml(i); }
-    return h + '<div class="stubs">' + rest + '</div></section>';
+    if (!H.d) return row('dRow', '<span class="hc-box off">' + IC.clock + '</span>', 'Daily Move', 'Not here yet', 'Today’s move arrives when the phone is next online.', '', 'off sentence', false);
+    const r = dailyRec(H.t);
+    return row('dRow', boxHtml('mustard', 'No.', H.d.n), 'Daily Move', 'Won', '<span class="nt">' + r.t.toFixed(1) + 's</span> · ' + r.takes + (r.takes === 1 ? ' take' : ' takes'),
+      '<span class="hc-won">' + stars(r.st) + weekHtml(H.t, false) + '</span>', 'won', true);
+  }
+  function fixtureRow(H) {
+    const i = H.fx, lv = LEVELS[i], st = story(lv), sc = parseScore(st && st.score);
+    const meta = [st && st.opp ? 'v ' + esc(st.opp) : '', st && st.minute ? esc(st.minute) + '′' : '', sc ? fmtScore(sc) : ''].filter(Boolean).join(' · ');
+    return row('fRow', boxHtml('tomato', 'No.', no(i)), H.nx >= 0 ? 'Next fixture' : 'Stars to chase', esc(lv.name), meta, '', '', true);
+  }
+  function seasonRow(H) {
+    const chs = chapters(), cur = chapterOf(H.nx >= 0 ? H.nx : LEVELS.length - 1); let w = 0;
+    for (let i = cur.from; i <= cur.to; i++) if (rec(i)) w++;
+    const strip = '<span class="hc-mini" aria-hidden="true">' + chs.map(c => '<i class="' + (c.n === cur.n && H.nx >= 0 ? 'cur' : unlocked(c.from) || rec(c.from) ? '' : 'shut') + '"></i>').join('') + '</span>';
+    return row('sRow', boxHtml('chalk', 'Season', cur.n), esc(cur.name), '', w + ' of ' + (cur.to - cur.from + 1) + ' won · Season ' + cur.n + ' of ' + chs.length, strip, '', true);
   }
   function showHome() {
-    if (!save.cover && !save.all && !CFG.unlock && nextLevel() === 0) return showCover();
     state = 'home'; hideOv(); sim = null; rsim = null; prac = -1; dly = null; stat.screen('home');
-    const nx = nextLevel(), total = totalStars(), won = LEVELS.filter((_, i) => rec(i)).length;
-    let chase = -1; if (nx < 0) chase = LEVELS.findIndex((_, i) => rec(i).stars < 3);
-    const target = nx >= 0 ? nx : chase >= 0 ? chase : 0;
-    const cta = nx < 0
-      ? (chase >= 0 ? '<b>Chase the stars</b><small>No. ' + no(chase) + ' · ' + esc(LEVELS[chase].name) + '</small>' : '<b>Play it again</b><small>Every star collected</small>')
-      : '<b>' + (won ? 'Next fixture' : 'Kick off') + '</b><small>No. ' + no(nx) + ' · ' + esc(LEVELS[nx].name) + '</small>';
-    // Every season still to come is shown, greyed and locked, so the whole programme is visible from the start.
-    let body = '', firstShut = true;
-    chapters().forEach(ch => {
-      if (unlocked(ch.from) || rec(ch.from)) { body += seasonHtml(ch, nx); return; }
-      const n = ch.to - ch.from + 1;
-      const lbl = firstShut ? 'Season ' + ch.n + ' · finish season ' + (ch.n - 1) + ' to open' : 'Season ' + ch.n + ' · ' + n + ' fixtures';
-      let stubs = '';
-      for (let i = ch.from; i <= ch.to; i++) stubs += stubHtml(i);   // locked stubs: tapping says which fixture to win first
-      body += '<section class="sea shut" aria-label="' + esc('Season ' + ch.n + ', ' + ch.name + ', locked') + '"><div class="sea-h"><span class="lbl soft">' + lbl + '</span>' +
-        '<h2>' + esc(ch.name) + '</h2>' + IC.lock + '</div><div class="stubs">' + stubs + '</div></section>';
-      firstShut = false;
-    });
-    const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
-    $('home').className = 'screen';
+    const H = homeState(), total = totalStars(), t = H.t;
+    if (!H.dWon && H.d && !save.dailyIntro && !isNew()) return showDailyIntro(showHome);
+    const issue = !wins() ? 'Issue No. 1' : dailyOf(t) ? 'Issue ' + dailyNo(t) + ' · ' + nice(t) : nice(t);
+    const story_ = H.lead === 'welcome' ? welcomeStory() : H.lead === 'daily' ? dailyStory(H) : fixtureStory(H);
+    const rows = H.lead === 'welcome'
+      ? row('pRow', boxHtml('sky', 'Drill', '1'), 'Drills', 'Four, about two minutes', 'Shoot · run · pass ahead · the rewind', '', '', true) + dailyRow(H)
+      : H.lead === 'daily' ? fixtureRow(H) + seasonRow(H) : dailyRow(H) + seasonRow(H);
+    let cta;
+    if (H.lead === 'welcome') cta = '<button class="cta sky" id="cta"><b>Start the drills</b><small>The coach talks you through every touch</small>' + IC.next + '</button>';
+    else {
+      const lv = LEVELS[H.fx], word = H.nx >= 0 ? 'Kick off' : H.chase >= 0 ? 'Chase the stars' : 'Play it again';
+      cta = '<button class="cta' + (H.lead === 'daily' ? ' quiet' : '') + '" id="cta"><b>' + word + '</b><small>No. ' + no(H.fx) + ' · ' + esc(lv.name) + '</small>' + IC.next + '</button>';
+    }
+    $('home').className = 'screen cover';
     $('home').innerHTML =
-      '<div class="scroll" id="scroll"><header class="mast"><div class="strip"><span>Official matchday programme</span><span>' + esc(club) + '</span></div>' +
-      '<div class="mast-main"><h1 class="title" id="brand">' + mastHtml() + '</h1><button class="ib" id="bOpt" aria-label="Options">' + IC.gear + '</button></div>' +
-      '<div class="tally"><span>' + IC.star + '<b>' + total + '</b> of ' + LEVELS.length * 3 + ' stars</span></div></header>' +
-      '<div id="daily"></div><div class="path">' + body + '</div>' +
-      (CFG.rate ? '<button class="btn" id="rtb" style="width:100%;margin-top:14px">Your ratings: copy and send</button>' : '') +
-      '<p class="foot">' + (nx < 0 ? 'Every fixture won. The stars are still there to be had. ' : '') + (save.all ? 'All fixtures unlocked for testing.' : '') + '</p></div>' +
-      '<div class="dock"><div id="note" role="status"></div><button class="cta" id="cta">' + cta + IC.next + '</button></div>';
-    $('cta').onclick = () => { SFX.tap(); startLevel(target); };
-    document.querySelectorAll('#home [data-l]').forEach(b => b.onclick = () => {
-      const i = +b.dataset.l;
-      if (unlocked(i)) { SFX.tap(); startLevel(i); return; }
-      SFX.deny(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-      let need = i - 1; while (need > 0 && !unlocked(need)) need--;
-      homeNote('Locked. Win No. ' + no(need) + ', ' + LEVELS[need].name + ', first.');
-    });
-    document.querySelectorAll('#home [data-s]').forEach(b => b.onclick = () => { SFX.tap(); const n = +b.dataset.s; unfolded[n] = !unfolded[n]; const y = $('scroll').scrollTop; showHome(); $('scroll').scrollTop = y; });
+      '<div class="hc" id="hc"><div class="hc-top"><div class="strip"><span>Matchday programme</span><span>' + esc(issue) + '</span></div><button class="ib" id="bOpt" aria-label="Options">' + IC.gear + '</button></div>' +
+      '<h1 class="title hc-wm" id="brand">' + mastHtml() + '</h1>' + story_ +
+      '<section class="hc-in" aria-label="In this issue"><div class="hc-sh"><span class="lbl">In this issue</span>' +
+      (H.lead === 'welcome' ? '<span class="lbl soft">Season 1 of ' + chapters().length + '</span>' : '<span class="lbl soft hc-tally">' + IC.star + total + ' of ' + LEVELS.length * 3 + ' stars</span>') + '</div>' + rows + '</section>' +
+      (save.all ? '<p class="foot">All fixtures unlocked for testing.</p>' : '') + '</div>' +
+      '<div class="dock"><div id="note" role="status"></div>' + cta + '</div>';
+    const drills = () => { SFX.tap(); SFX.whistle(); save.cover = true; persist(); startPractice(0); };
+    const playFx = () => { SFX.tap(); startLevel(H.fx); };
+    const playDaily = () => { SFX.tap(); startDaily(t); };
+    $('cta').onclick = H.lead === 'welcome' ? drills : playFx;
+    $('story').onclick = H.lead === 'welcome' ? drills : H.lead === 'daily' ? playDaily : playFx;
+    if ($('pRow')) $('pRow').onclick = drills;
+    if ($('fRow')) $('fRow').onclick = playFx;
+    if ($('sRow')) $('sRow').onclick = () => { SFX.tap(); showContents(); };
+    const dr = $('dRow');
+    if (dr && dr.tagName === 'BUTTON') dr.onclick = playDaily;
+    else if (dr) dr.onclick = () => { shake(dr); homeNote(dailyUnlocked() ? 'Today’s Daily Move is not on this phone yet.' : 'Win ' + s1Left() + ' more ' + (s1Left() === 1 ? 'fixture' : 'fixtures') + ' to open the Daily Move.'); };
+    $('home').querySelectorAll('.hc-wk [data-d]').forEach(b => b.onclick = e => { e.stopPropagation(); SFX.tap(); startDaily(b.dataset.d); });
     $('bOpt').onclick = () => { SFX.tap(); showOptions(); };
     $('brand').onclick = () => { if (++taps >= 7) { taps = 0; save.all = !save.all; persist(); showHome(); homeNote(save.all ? 'All fixtures unlocked for testing.' : 'Fixtures locked again.'); } };
-    if (typeof dailyTicket === 'function') dailyTicket();
     screen('home');
+    fitArt(H.lead === 'welcome' ? LEVELS[0] : H.lead === 'daily' ? H.d.level : LEVELS[H.fx]);
     SFX.ambience(true);
-    const tgt = document.querySelector('#home .hero') || (chase >= 0 && document.querySelector('#home [data-l="' + chase + '"]'));
-    const sc = $('scroll');
-    if (tgt && tgt.offsetTop + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, tgt.offsetTop + tgt.offsetHeight + 56 - sc.clientHeight);
+  }
+  /* The cover line-up is drawn once the panel has its size: the figures are scaled so they read at about 12 px radius on
+     any phone, within limits, and the frame fitted round them. */
+  function fitArt(lv) {
+    const art = document.querySelector('#home .hc-art'), svgEl = art && art.querySelector('svg'); if (!svgEl) return;
+    const W = art.clientWidth, Hh = art.clientHeight, vb = svgEl.viewBox.baseVal; if (!W || !Hh || !vb.width) return;
+    const ppu = Math.min(W / vb.width, Hh / vb.height), z = Math.max(1.3, Math.min(2.4, 12 / (1.5 * ppu)));
+    if (Math.abs(z - 1.5) < .05) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = lineupSvg(lv, z); art.replaceChild(tmp.firstChild, svgEl);
+  }
+
+  /* ---------- Contents: every season and fixture, the ones to come greyed ---------- */
+  function showContents() {
+    const H = homeState(), chs = chapters(), curN = chapterOf(H.nx >= 0 ? H.nx : LEVELS.length - 1).n;
+    let h = '';
+    chs.forEach(c => {
+      let w = 0, g = 0; for (let i = c.from; i <= c.to; i++) if (rec(i)) { w++; g += rec(i).stars; }
+      const n = c.to - c.from + 1, full = w === n, shut = !unlocked(c.from) && !rec(c.from), st = story(LEVELS[c.from]), comp = st && st.comp ? st.comp : '';
+      const open = !full || c.n === curN || unfolded['c' + c.n];
+      const right = full ? '<span class="r"><i class="stamp">' + esc(seasonWord(c)) + '</i>' + g + '/' + n * 3 + '</span>' : shut ? IC.lock : '<span class="r">' + w + ' of ' + n + '</span>';
+      h += '<section class="ct-s' + (full ? ' done' : '') + (shut ? ' shut' : '') + '" id="cts' + c.n + '">' +
+        (full ? '<button class="ct-h" data-f="' + c.n + '" aria-expanded="' + open + '">' : '<div class="ct-h">') +
+        '<span class="n">' + c.n + '</span><span class="nm"><small>' + esc([comp, shut && c.n === curN + 1 ? 'opens after season ' + curN : n + ' fixtures'].filter(Boolean).join(' · ')) + '</small><b>' + esc(c.name) + '</b></span>' + right + (full ? '</button>' : '</div>');
+      if (open) {
+        h += '<div class="ct-ls">';
+        for (let i = c.from; i <= c.to; i++) {
+          const r = rec(i), ok = unlocked(i) || !!r, isNx = i === H.nx;
+          const end = r ? stars(r.stars) : isNx ? '<em>Next</em>' : owed(i) ? '<em class="owed">Left open</em>' : !ok ? IC.lock : '';
+          h += '<button class="ct-l' + (isNx ? ' nx' : !ok ? ' lock' : '') + '" data-l="' + i + '" aria-label="' + esc('Fixture ' + (i + 1) + ', ' + LEVELS[i].name + (r ? ', ' + r.stars + ' of 3 stars' : ok ? '' : ', locked')) + '">' +
+            '<span class="k">' + no(i) + '</span><span class="nm">' + esc(LEVELS[i].name) + '</span><span class="dots"></span>' + end + '</button>';
+        }
+        h += '</div>';
+      }
+      h += '</section>';
+    });
+    const word = H.nx >= 0 ? 'Kick off' : H.chase >= 0 ? 'Chase the stars' : 'Play it again';
+    showOv('page', '<div class="pg ct"><div class="strip"><span>Contents</span><span>' + LEVELS.length + ' fixtures · ' + chs.length + ' seasons</span></div>' +
+      '<div class="ct-top"><h1>The campaign</h1><span class="lbl soft hc-tally">' + IC.star + totalStars() + ' of ' + LEVELS.length * 3 + '</span></div>' + h +
+      (CFG.rate ? '<button class="btn" id="rtb" style="width:100%;margin-top:14px">Your ratings: copy and send</button>' : '') + '</div>' +
+      '<div class="pg-foot"><div id="pnote" class="pnote" role="status"></div><button class="btn sq" id="bk" aria-label="Back to the cover">' + IC.back + '</button><button class="btn p" id="go"><span>' + word + ' · No. ' + no(H.fx) + '</span></button></div>',
+      { bk: showHome, go: () => startLevel(H.fx) });
+    const pg = document.querySelector('#card .pg');
+    pg.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.l;
+      if (unlocked(i) || rec(i)) { SFX.tap(); startLevel(i); return; }
+      shake(b); let need = i - 1; while (need > 0 && !unlocked(need)) need--;
+      homeNote('Locked. Win No. ' + no(need) + ', ' + LEVELS[need].name + ', first.');
+    });
+    pg.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { SFX.tap(); const k = 'c' + b.dataset.f; unfolded[k] = !unfolded[k]; const y = pg.scrollTop; showContents(); document.querySelector('#card .pg').scrollTop = y; });
+    const s = $('cts' + curN); if (s) pg.scrollTop = Math.max(0, s.offsetTop - 8);
+  }
+
+  /* ---------- the Daily Move opens: once, after season 1 ---------- */
+  function showDailyIntro(after) {
+    const t = today(), d = dailyOf(t);
+    save.dailyIntro = true; if (!save.dailyFrom) save.dailyFrom = t; persist();
+    showOv('page', '<div class="pg intro"><div class="strip"><span>New in the programme</span><span>' + (d ? 'Issue ' + d.n : esc(nice(t))) + '</span></div><span class="seal" aria-hidden="true">Season 1<br>won</span>' +
+      '<h1>The Daily<br><i>Move</i></h1><p class="lede">One new move every day. The same move for every player in the world.</p><ol class="how">' +
+      [['Unlimited takes', 'Fail as often as you like. Only your best time counts.'],
+        ['Beat the gaffer', 'Score faster than his time for the third star.'],
+        ['Fill the week', 'Play every day from Monday to Sunday for a full week.'],
+        ['Send it to a mate', 'Share your time. They can play the same move from the link.']].map((x, i) => '<li><span class="num">' + (i + 1) + '</span><div><b>' + x[0] + '</b><p>' + x[1] + '</p></div></li>').join('') +
+      '</ol><div class="intro-wk"><span class="lbl">Your week starts today</span>' + weekHtml(t) + '</div></div>' +
+      '<div class="pg-foot"><button class="btn" id="n">Later</button><button class="btn p mustard" id="go">Play today’s move</button></div>',
+      { n: after, go: () => { if (dailyOf(t)) startDaily(t); else after(); } });
+  }
+  const maybeIntro = next => () => { if (dailyUnlocked() && !save.dailyIntro && dailyOf(today()) && !dailyRec(today())) showDailyIntro(next); else next(); };
+
+  /* ---------- a shared Daily Move link on a phone that has never played ---------- */
+  function showMateIntro(date) {
+    const d = dailyOf(date), lv = d.level;
+    showOv('page', '<div class="pg brief lean mate"><div class="strip"><span>Daily Move · ' + esc(nice(date)) + '</span><span>No. ' + d.n + '</span></div>' +
+      '<h1>A mate sent you today’s move</h1><p class="lede">In One-Man Team you are the whole team. Play the pass, then go back and be the player who runs onto it.</p>' +
+      '<p class="sline">New here? Two minutes of drills first, and this move will make sense. Then it is waiting for you.</p>' + lineupSvg(lv) + '</div>' +
+      '<div class="pg-foot"><button class="btn" id="now">Play it now</button><button class="btn p" id="go">Drills first</button></div>',
+      { now: () => { save.cover = true; persist(); startDaily(date, true); }, go: () => { save.cover = true; save.mate = date; persist(); SFX.whistle(); startPractice(0); } });
+  }
+  /* the Daily Move week, Monday first: won, today, missed (since the daily opened), still to come. With tap, the days
+     of the last week that were missed or won can be played again from here. */
+  function weekHtml(t, tap) {
+    return '<span class="hc-week">' + weekOf(t).map((day, k) => {
+      const won = dailyRec(day), isToday = day === t, past = day < t, open = tap && !isToday && past && dailyOf(day) && daysBetween(day, t) < 7;
+      const cls = won ? 'won' : isToday ? 'today' : past && dailyOf(day) && day >= (save.dailyFrom || '') ? 'miss' : 'future';
+      const tg = open ? 'button' : 'span';
+      return '<' + tg + ' class="dd ' + cls + '"' + (open ? ' data-d="' + day + '" aria-label="' + esc(nice(day) + (won ? ', won. Play it again' : ', missed. Play it')) + '"' : '') + '><i>' + (won ? IC.tick : '') + '</i><small>' + 'MTWTFSS'[k] + '</small></' + tg + '>';
+    }).join('') + '</span>';
   }
 
   /* ---------- options, how to play, reset ---------- */
@@ -403,7 +505,7 @@
     return r;
   }
   function startPractice(n, repN) {
-    if (!PRACTICE[n]) { save.practised = true; persist(); prac = -1; return startLevel(0); }
+    if (!PRACTICE[n]) return afterDrills();
     prac = n; pracRep = repN || 0; pracLv = JSON.parse(JSON.stringify(PRACTICE[n])); pracNote = null; dly = null; bonus = 0;
     if (pracLv.reps) { pracLv.att[0].x = pracLv.reps[pracRep][0]; pracLv.att[0].y = pracLv.reps[pracRep][1]; }
     round = pracLv.feed ? 1 : 0; recs = pracLv.att.map(() => null); if (pracLv.feed) recs[0] = feedRec(pracLv);
@@ -415,8 +517,13 @@
   function pracDone() {
     if (pracLv.reps && pracRep + 1 < pracLv.reps.length) return startPractice(prac, pracRep + 1);
     if (!pracLv.last) return startPractice(prac + 1);
-    // practice complete: straight into the fixture 1 brief, whose button says Kick off
-    save.practised = true; persist(); prac = -1; pracNote = null; startLevel(0);
+    // practice complete: straight into the fixture 1 brief, whose button says Kick off (or the shared move that brought them)
+    afterDrills();
+  }
+  function afterDrills() {
+    save.practised = true; prac = -1; pracNote = null;
+    const m = save.mate; delete save.mate; persist();
+    if (m && dailyOf(m)) startDaily(m, true); else startLevel(0);
   }
   function startLevel(i) {
     if (!LEVELS[i]) return;
@@ -483,31 +590,33 @@
 
   /* The starting positions as a printed diagram: their figures with banded rims, the keeper, ours numbered by order of
      play. Positions only, no runs. Drawn from the level data, so it works for any fixture. */
-  function lineupSvg(lv) {
-    const k = kit(lv), gk = lv.gk || {}, gx = gk.x == null ? 25 : gk.x, gy = gk.y == null ? 1.2 : gk.y;
-    let x0 = 17, x1 = 33, y1 = 18;
-    lv.att.concat(lv.def).forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
-    x0 = Math.max(-1, x0 - 5); x1 = Math.min(51, x1 + 5); y1 = Math.min(70, y1 + 4);
+  /* cover: the home's cover story. The frame starts just above the furthest figure (not at the goal), the figures are
+     drawn half as big again so they read at that size, and the order tags are left off. */
+  function lineupSvg(lv, cover) {
+    const k = kit(lv), gk = lv.gk || {}, gx = gk.x == null ? 25 : gk.x, gy = gk.y == null ? 1.2 : gk.y, z = !cover ? 1 : typeof cover === 'number' ? cover : 1.5;
+    let x0 = 17, x1 = 33, y1 = 18, ym = 99;
+    lv.att.concat(lv.def).forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); ym = Math.min(ym, p.y); });
+    x0 = Math.max(-1, x0 - 5); x1 = Math.min(51, x1 + 5); y1 = Math.min(70, y1 + (cover ? 2 + 2.2 * z : 4));
     if (x1 - x0 < 30) { const c = (x0 + x1) / 2; x0 = c - 15; x1 = c + 15; }
-    const y0 = -3, w = x1 - x0, h = y1 - y0, kc = kitGuard(k.them), gkc = col(lv.kit && lv.kit.gk, '#F2B705');
+    const y0 = cover ? Math.max(-3, ym - 7 - 2.2 * z) : -3, w = x1 - x0, h = y1 - y0, kc = kitGuard(k.them), gkc = col(lv.kit && lv.kit.gk, '#F2B705');
     let g = '<rect x="-80" y="-40" width="210" height="160" fill="#2F7D4F"/>';   // the cloth runs past the frame, whatever its shape
     for (let y = 0; y < y1 + 40; y += 12) g += '<rect x="-80" y="' + (y + 6) + '" width="210" height="6" fill="#2A7046"/>';
-    g += '<g fill="none" stroke="#FBF8F0" stroke-width=".3"><path d="M-2 0H52M8 0V16.5H42V0M17 0V5.5H33V0"/><path d="M17.7 16.5A9.15 9.15 0 0 0 32.3 16.5"/><circle cx="25" cy="70" r="9.15"/></g>' +
+    g += '<g fill="none" stroke="#FBF8F0" stroke-width=".3"><path d="M-80 0H130M8 0V16.5H42V0M17 0V5.5H33V0"/><path d="M17.7 16.5A9.15 9.15 0 0 0 32.3 16.5"/><circle cx="25" cy="70" r="9.15"/></g>' +
       '<rect x="21.3" y="-2.3" width="7.4" height="2.3" fill="#FBF8F0" stroke="#14213D" stroke-width=".25"/>' +
-      '<circle cx="' + gx + '" cy="' + gy + '" r="1.15" fill="' + gkc + '" stroke="#14213D" stroke-width=".25"/>';
+      '<circle cx="' + gx + '" cy="' + gy + '" r="' + 1.15 * z + '" fill="' + gkc + '" stroke="#14213D" stroke-width=".25"/>';
     lv.def.forEach(d => {
-      g += '<g transform="translate(' + d.x + ' ' + d.y + ')"><circle r="1.45" fill="' + kc[1] + '" stroke="#14213D" stroke-width=".22"/><circle r="1.15" fill="' + kc[0] + '"/>' +
+      g += '<g transform="translate(' + d.x + ' ' + d.y + ') scale(' + z + ')"><circle r="1.45" fill="' + kc[1] + '" stroke="#14213D" stroke-width=".22"/><circle r="1.15" fill="' + kc[0] + '"/>' +
         '<circle r="1.31" fill="none" stroke="' + kc[0] + '" stroke-width=".24" stroke-dasharray="' + (kc[2] ? '.69 .69' : '.48 .5') + '"/></g>';
     });
     lv.order.forEach((ai, n) => {
       const a = lv.att[ai], dec = a.role === 'decoy', pr = dec ? '#8EC5D6' : k.us[0], ink = inkOn(pr);
-      g += '<g transform="translate(' + a.x + ' ' + a.y + ')"><circle r="1.5" fill="' + pr + '" stroke="#14213D" stroke-width=".25"/>' +
+      g += '<g transform="translate(' + a.x + ' ' + a.y + ') scale(' + z + ')"><circle r="1.5" fill="' + pr + '" stroke="#14213D" stroke-width=".25"/>' +
         '<circle r="1.2" fill="none" stroke="' + (dec ? '#F2EAD8' : k.us[1]) + '" stroke-width=".3"/>' +
         '<text y=".55" text-anchor="middle" font-size="1.55" font-weight="700" fill="' + ink + '">' + esc(a.num) + '</text>' +
-        '<rect x="1" y="-2.6" width="1.6" height="1.6" fill="#14213D"/><text x="1.8" y="-1.33" text-anchor="middle" font-size="1.25" font-weight="700" fill="#F2B705">' + (n + 1) + '</text></g>';
-      if (ai === lv.order.find(i => lv.att[i].role === 'ball')) g += '<circle cx="' + a.x + '" cy="' + (a.y - 2) + '" r=".55" fill="#FBF8F0" stroke="#14213D" stroke-width=".18"/>';
+        (cover ? '' : '<rect x="1" y="-2.6" width="1.6" height="1.6" fill="#14213D"/><text x="1.8" y="-1.33" text-anchor="middle" font-size="1.25" font-weight="700" fill="#F2B705">' + (n + 1) + '</text>') + '</g>';
+      if (ai === lv.order.find(i => lv.att[i].role === 'ball')) g += '<circle cx="' + (a.x + (cover ? 1.5 : 0)) + '" cy="' + (a.y - 2 * z) + '" r="' + .55 * z + '" fill="#FBF8F0" stroke="#14213D" stroke-width=".18"/>';
     });
-    return '<svg class="lineup" viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + h + '" role="img" aria-label="Starting positions" font-family="Barlow Condensed, Arial Narrow, sans-serif">' + g + '</svg>';
+    return '<svg class="lineup' + (cover ? ' cv' : '') + '" viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + h + '"' + (cover ? ' preserveAspectRatio="xMidYMid meet" aria-hidden="true"' : ' role="img" aria-label="Starting positions"') + ' font-family="Barlow Condensed, Arial Narrow, sans-serif">' + g + '</svg>';
   }
   function showBrief() {
     if (dly) return showDailyBrief();
@@ -587,7 +696,8 @@
     let seasonOwes = false; if (ch) for (let i = ch.from; i <= ch.to; i++) if (owed(i)) seasonOwes = true;
     const canMoveOn = !dly && !CFG.rate && li < LEVELS.length - 1 && !rec(li) && !owed(li) && !seasonOwes;
     const canSlow = CFG.slow !== false && !save.slow;
-    const offer = fails >= 16 && canMoveOn ? 'move' : fails >= 12 && canSlow ? 'slow' : fails >= 8 && !bonus ? 'time' : '';
+    const hk = dly && dly.learner ? [4, 6] : [8, 12];   // a learner's Daily Move offers help twice as soon
+    const offer = fails >= 16 && canMoveOn ? 'move' : fails >= hk[1] && canSlow ? 'slow' : fails >= hk[0] && !bonus ? 'time' : '';
     const oKey = (dly ? 'd' + dly.n : li) + ':' + offer;
     if (offer && offerKey !== oKey) { offerKey = oKey; stat.offer(offer, false); }
     const OFFER = {
@@ -753,7 +863,7 @@
       (last ? '<div class="final"><div class="lbl">Final whistle</div><p>From the bottom of Division Four to the Amateur Cup: <b>' + all + ' of ' + allMax + ' stars</b> across ' + LEVELS.length + ' moves. Any star you are missing is a quicker move away.</p></div>' : '') + '</div>' +
       '<div class="pg-foot"><button class="btn' + (last ? ' p' : ' sq') + '" id="mv"' + (last ? '>Back to the fixtures' : ' aria-label="Fixtures">' + IC.list) + '</button>' +
       (last ? '' : '<button class="btn p" id="nx"><span>' + (nextCh ? esc(nextCh.name) : 'Next season') + '</span>' + IC.next + '</button>') + '</div>',
-      { mv: showHome, nx: () => startLevel(ch.to + 1) });
+      { mv: maybeIntro(showHome), nx: maybeIntro(() => startLevel(ch.to + 1)) });
     if (!reduced()) later(() => SFX.stamp(2), 420);
   }
 
@@ -781,7 +891,8 @@
   const nice = date => { const d = dateAt(date); return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
   const dailyOf = date => { const d = dailyDays[date]; return d && (d.engine || 1) <= DAILY_ENGINE && d.level ? d : null; };
   const dailyRec = date => (save.daily || {})[date];
-  function dailyUnlocked() { if (save.all || CFG.unlock) return true; const c = chapters()[0]; for (let i = c.from; i <= c.to; i++) if (!rec(i)) return false; return true; }
+  // open once season 2 opens: season 1 won, or its last fixture left behind with Move on (concept C v2)
+  function dailyUnlocked() { if (save.all || CFG.unlock) return true; const c = chapters()[1]; return c ? unlocked(c.from) : !!rec(LEVELS.length - 1); }
   /* months fetched from the website, kept in a cache of their own (not in the save, which goes to the app on every change) */
   const monthKey = m => 'omt.daily.' + m, tried = {};
   function addMonth(j) { try { (j.days || []).forEach(d => { if (d && d.date && d.level) dailyDays[d.date] = d; }); } catch (e) {} }
@@ -805,27 +916,9 @@
     const wk = weekOf(date); if (!wk.every(d => dailyRec(d))) return;
     if (!save.fullWeeks) save.fullWeeks = []; if (save.fullWeeks.indexOf(wk[0]) < 0) save.fullWeeks.push(wk[0]);
   }
-  function dailyTicket() {
-    const el = $('daily'); if (!el) return;
-    const t = today(), d = dailyOf(t);
-    if (!dailyUnlocked() || !d) { el.innerHTML = ''; return; }
-    const r = dailyRec(t), lv = d.level, ballers = lv.order.length, gaffer = Math.ceil(d.bot * 1.2 * 10) / 10;
-    const sub = (['', 'One player', 'Two players', 'Three players', 'Four players', 'Five players', 'Six players'][ballers] || ballers + ' players') + ' · ' + esc(d.template || '');
-    const days = weekOf(t).map((day, k) => {
-      const won = dailyRec(day), past = day < t, isToday = day === t, open = dailyOf(day) && daysBetween(day, t) < 7 && day <= t;
-      const cls = won ? 'won' : isToday ? 'today' : past && dailyOf(day) ? 'miss' : 'future';
-      return '<button class="dd ' + cls + '"' + (open ? ' data-d="' + day + '"' : ' disabled') + ' aria-label="' + esc(nice(day) + (won ? ', won' : open ? ', play' : '')) + '"><i>' + (won ? IC.tick : '') + '</i><small>' + 'MTWTFSS'[k] + '</small></button>';
-    }).join('');
-    const full = (save.fullWeeks || []).length;
-    el.innerHTML = '<div class="dly"><span class="flag">Daily Move · ' + esc(nice(t)) + '</span>' +
-      '<button class="dly-main" data-d="' + t + '" aria-label="' + esc('Daily Move number ' + d.n + ', ' + lv.name) + '"><span class="tk-stub"><small>No.</small><b>' + d.n + '</b></span>' +
-      '<span class="tk-body"><small>' + sub + '</small><b>' + esc(lv.name) + '</b><em>Gaffer <b>' + gaffer.toFixed(1) + 's</b>   Your best <b>' + (r ? r.t.toFixed(1) + 's' : '–') + '</b></em></span><span class="go">' + IC.next + '</span></button>' +
-      '<div class="week"><span class="lbl soft">This week' + (full ? '<br>Full weeks: ' + full : '') + '</span><div class="days">' + days + '</div></div></div>';
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { SFX.tap(); startDaily(b.dataset.d); });
-  }
   function startDaily(date, shared) {
     const d = dailyOf(date); if (!d) return showHome();
-    prac = -1; bonus = 0; li = 0; dly = { n: d.n, date, lv: JSON.parse(JSON.stringify(d.level)), bot: d.bot, shared: !!shared };
+    prac = -1; bonus = 0; li = 0; dly = { n: d.n, date, lv: JSON.parse(JSON.stringify(d.level)), bot: d.bot, shared: !!shared, learner: !dailyUnlocked() };
     dly.lv.name = d.level.name; round = 0; recs = L().att.map(() => null); fails = 0; rsim = null; sim = mkSim(liveIdx());
     stat.daily(); stat.level('D');
     stampOff(); $('ready').className = ''; screen('play'); hud(); showDailyBrief();
@@ -838,7 +931,7 @@
     const legend = lv.order.map((ai, n) => { const a = lv.att[ai], dec = a.role === 'decoy'; return '<li><i class="ono">' + (n + 1) + '</i>' + base(a.num, dec ? ['#8EC5D6', '#F2EAD8'] : k.us) + '<b>' + esc(dec ? 'Decoy' : a.name) + '</b></li>'; }).join('');
     showOv('page', '<div class="pg brief lean"><div class="strip"><span>Daily Move · ' + esc(nice(dly.date)) + '</span><span>No. ' + dly.n + '</span></div>' +
       '<div class="fx slim"><b>The same move for everyone today</b><span class="board sm"><span class="min">Gaffer</span><span class="sc">' + dailyPar(1.2).toFixed(1) + 's</span></span></div>' +
-      '<h1>' + esc(lv.name) + '</h1><p class="lede">' + esc(lv.brief) + '</p><p class="sline">' + (r ? 'Your best today: ' + r.t.toFixed(1) + 's in ' + r.takes + (r.takes === 1 ? ' take' : ' takes') + '. Beat it, or the gaffer.' : 'Beat the gaffer’s time for the third star. Take as many goes as you like.') + '</p>' +
+      '<h1>' + esc(lv.name) + '</h1><p class="lede">' + esc(lv.brief) + '</p><p class="sline">' + (r ? 'Your best today: ' + r.t.toFixed(1) + 's in ' + r.takes + (r.takes === 1 ? ' take' : ' takes') + '. Beat it, or the gaffer.' : dly.learner ? 'The coach talks you through every player. Take as many goes as you like.' : 'Beat the gaffer’s time for the third star. Take as many goes as you like.') + '</p>' +
       lineupSvg(lv) + '<ol class="legend">' + legend + '</ol></div>' +
       '<div class="pg-foot"><button class="btn sq" id="bk" aria-label="Back to fixtures">' + IC.back + '</button><button class="btn p" id="go">Kick off</button></div>',
       { go: () => { SFX.whistle(); beginRound(); }, bk: showHome });
@@ -1010,15 +1103,23 @@
       { r: 'You are the 11. Run in from the left to meet your pass.', w: 'Start your run. Stay behind the yellow line.', i: 'It is on its way. Run onto it.', h: 'Press <b>SHOOT</b> and drag at a corner.', a: 'Let go.' }
     ]
   };
+  /* a Daily Move played before season 1 is won (a shared link on a new phone): plain prompts for every player */
+  function learnerTut() {
+    const lv = L(), a = lv.att[liveIdx()], last = round === lv.order.length - 1, dec = a.role === 'decoy', nxt = !last && lv.att[lv.order[round + 1]];
+    return { r: 'You are the ' + a.num + '. ' + (a.tip || 'Drag to start.'),
+      w: round ? 'Your pass is coming. Time the run.' : '', i: 'It is on its way. Run onto it.',
+      h: dec ? '' : last ? 'Press <b>SHOOT</b> and drag at a corner.' : 'Press <b>PASS</b> and drag ahead of the ' + esc(nxt.num) + '.',
+      a: last ? 'Away from the keeper, then let go.' : 'Where he will be, not where he is. Let go.', k: last ? '' : 'Played. Now be the ' + esc(nxt.num) + '.' };
+  }
   function tutKey(me, b) {
-    const t = prac >= 0 ? (pracLv.coach || [])[round] || {} : !dly && TUT[li] && !rec(li) && !CFG.rate ? TUT[li][round] : null; if (!t) return null;
+    const t = prac >= 0 ? (pracLv.coach || [])[round] || {} : dly && dly.learner ? learnerTut() : !dly && TUT[li] && !rec(li) && !CFG.rate ? TUT[li][round] : null; if (!t) return null;
     let ph;
     if (sim.liveKickTick >= 0) ph = sim.tick - sim.liveKickTick < 50 ? 'k' : '';
     else if (state === 'ready' && sim.tick === 0) ph = 'r';
     else if (b.owner === sim.live) ph = inp.charging ? 'a' : 'h';
     else ph = b.owner < 0 && b.lastKicker >= 0 ? 'i' : 'w';
     if (!ph || !t[ph]) return '';
-    const onBall = ph === 'h' || ph === 'a' || (ph === 'r' && b.owner === sim.live), top = !(ph === 'h' || ph === 'a') || me.y > 30, key = (prac >= 0 ? 'p' + prac : 't' + li) + round + ph + (top ? 'T' : 'B');
+    const onBall = ph === 'h' || ph === 'a' || (ph === 'r' && b.owner === sim.live), top = !(ph === 'h' || ph === 'a') || me.y > 30, key = (prac >= 0 ? 'p' + prac : dly ? 'd' + dly.n : 't' + li) + round + ph + (top ? 'T' : 'B');
     COACH[key] = [t[ph], onBall ? 'kick' : ph === 'k' ? '' : 'pad', top ? 'top' : ''];
     return key;
   }
@@ -1110,7 +1211,7 @@
   kb.addEventListener('click', e => e.preventDefault());
 
   const playing = () => state === 'play' || state === 'ready' || state === 'failed' || state === 'failhold';
-  $('bRetry').onclick = () => { if (prac >= 0) { SFX.tap(); save.practised = true; persist(); prac = -1; pracNote = null; return startLevel(0); } if (playing()) { if (state === 'play') fails++; SFX.tap(); beginRound(); } };
+  $('bRetry').onclick = () => { if (prac >= 0) { SFX.tap(); return afterDrills(); } if (playing()) { if (state === 'play') fails++; SFX.tap(); beginRound(); } };
   $('bPrev').onclick = () => { if (playing()) { SFX.tap(); redoPrev(); } };
   $('bMenu').onclick = () => { SFX.tap(); showPause(); };
 
@@ -1233,7 +1334,7 @@
   window.__omt = {
     setAuto(f) { autoFactory = f; }, practice: n => startPractice(n), info: () => ({ state, li, round, fails, levels: LEVELS.length, tick: sim ? sim.tick : 0, prac, daily: dly ? dly.n : 0, bonus, limit: sim ? sim.limit : 0 }),
     setToday(d) { todayOverride = d; }, peek: () => sim && sim.live >= 0 ? { own: sim.ball.owner === sim.live, x: sim.att[sim.live].x, y: sim.att[sim.live].y, bx: sim.ball.x, by: sim.ball.y } : null, daily: n => startDaily(dateOfNo(n)), dailyNo, shareText: () => result ? shareText(result) : '', statsQueue: () => (save.statsQ || []).slice(), start: startLevel, unlockAll() { save.all = true; },
-    home: showHome, name: GAME_NAME,
+    home: showHome, name: GAME_NAME, introAgain() { save.dailyIntro = false; },
     /* Android back button (called by the app shell). Returns false when there is nothing left to go back to. */
     back() {
       const open = $('ov').classList.contains('on');
@@ -1255,10 +1356,14 @@
   const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
   const qDaily = Q && +Q.get('daily'), qFix = Q && +Q.get('fixture');
   if (qDaily > 0) {
-    const date = dateOfNo(qDaily), go = () => { if (dailyOf(date)) { save.cover = true; startDaily(date, true); return true; } return false; };
+    const date = dateOfNo(qDaily), go = () => {
+      if (!dailyOf(date)) return false;
+      if (isNew()) { showHome(); showMateIntro(date); } else { save.cover = true; startDaily(date, true); }
+      return true;
+    };
     if (!go()) { showHome(); fetchMonth(date.slice(0, 7)).then(() => { if (!go()) homeNote('Daily ' + qDaily + ' is not available yet.'); }); }
   } else if (qFix > 0 && LEVELS[qFix - 1]) { if (unlocked(qFix - 1)) startLevel(qFix - 1); else { showHome(); homeNote('Win the earlier fixtures to open No. ' + no(qFix - 1) + '.'); } }
   else showHome();
-  refreshDaily().then(changed => { if (changed && state === 'home') dailyTicket(); });
+  refreshDaily().then(changed => { if (changed && state === 'home' && !ovOpen()) showHome(); });
   requestAnimationFrame(frame);
 })();
