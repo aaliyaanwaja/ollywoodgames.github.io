@@ -293,14 +293,9 @@
       ? (chase >= 0 ? '<b>Chase the stars</b><small>No. ' + no(chase) + ' · ' + esc(LEVELS[chase].name) + '</small>' : '<b>Play it again</b><small>Every star collected</small>')
       : '<b>' + (won ? 'Next fixture' : 'Kick off') + '</b><small>No. ' + no(nx) + ' · ' + esc(LEVELS[nx].name) + '</small>';
     // Every season still to come is shown, greyed and locked, so the whole programme is visible from the start.
-    // The Daily Move ticket sits just above the season being played, so it is the first thing on screen on opening.
-    let body = '', firstShut = true, dailyPlaced = false;
-    const curFix = nx >= 0 ? nx : chase >= 0 ? chase : -1;
+    let body = '', firstShut = true;
     chapters().forEach(ch => {
-      if (unlocked(ch.from) || rec(ch.from)) {
-        if (!dailyPlaced && curFix >= ch.from && curFix <= ch.to) { body += '<div id="daily"></div>'; dailyPlaced = true; }
-        body += seasonHtml(ch, nx); return;
-      }
+      if (unlocked(ch.from) || rec(ch.from)) { body += seasonHtml(ch, nx); return; }
       const n = ch.to - ch.from + 1;
       const lbl = firstShut ? 'Season ' + ch.n + ' · finish season ' + (ch.n - 1) + ' to open' : 'Season ' + ch.n + ' · ' + n + ' fixtures';
       let stubs = '';
@@ -312,13 +307,10 @@
     const club = (LEVELS[0].story && LEVELS[0].story.us) || STUDIO;
     $('home').className = 'screen';
     $('home').innerHTML =
-      '<div class="hbar" id="hbar"><span class="title hb-w" aria-hidden="true">' + mastHtml() + '</span>' +
-      '<span class="hb-st" aria-label="' + total + ' stars">' + IC.star + '<b>' + total + '</b></span><span id="hbDaily"></span>' +
-      '<button class="ib hb-ib" id="bOpt2" aria-label="Options">' + IC.gear + '</button></div>' +
       '<div class="scroll" id="scroll"><header class="mast"><div class="strip"><span>Official matchday programme</span><span>' + esc(club) + '</span></div>' +
       '<div class="mast-main"><h1 class="title" id="brand">' + mastHtml() + '</h1><button class="ib" id="bOpt" aria-label="Options">' + IC.gear + '</button></div>' +
       '<div class="tally"><span>' + IC.star + '<b>' + total + '</b> of ' + LEVELS.length * 3 + ' stars</span></div></header>' +
-      (dailyPlaced ? '' : '<div id="daily"></div>') + '<div class="path">' + body + '</div>' +
+      '<div id="daily"></div><div class="path">' + body + '</div>' +
       (CFG.rate ? '<button class="btn" id="rtb" style="width:100%;margin-top:14px">Your ratings: copy and send</button>' : '') +
       '<p class="foot">' + (nx < 0 ? 'Every fixture won. The stars are still there to be had. ' : '') + (save.all ? 'All fixtures unlocked for testing.' : '') + '</p></div>' +
       '<div class="dock"><div id="note" role="status"></div><button class="cta" id="cta">' + cta + IC.next + '</button></div>';
@@ -337,19 +329,8 @@
     screen('home');
     SFX.ambience(true);
     const tgt = document.querySelector('#home .hero') || (chase >= 0 && document.querySelector('#home [data-l="' + chase + '"]'));
-    // Open on the season being played: if the next fixture isn't already on screen, scroll so that season's heading
-    // sits at the top. On season 1 the hero is usually visible already, so the Daily Move card above stays in view.
     const sc = $('scroll');
-    if (tgt) {
-      const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-      const sea = tgt.closest('.sea'), dl = $('daily'), anchor = dl && dl.firstChild && dl.closest('.path') ? dl : sea;
-      if (top(tgt) + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, (anchor ? top(anchor) : top(tgt)) - 72);
-    }
-    // The slim header: shown once the masthead has scrolled away, so the home screen never reads as just a list.
-    $('bOpt2').onclick = () => { SFX.tap(); showOptions(); };
-    const mast = document.querySelector('#home .mast'), bar = $('hbar');
-    const watch = () => bar.classList.toggle('on', sc.scrollTop > mast.offsetHeight - 8);
-    sc.addEventListener('scroll', watch, { passive: true }); watch();
+    if (tgt && tgt.offsetTop + tgt.offsetHeight + 40 > sc.clientHeight) sc.scrollTop = Math.max(0, tgt.offsetTop + tgt.offsetHeight + 56 - sc.clientHeight);
   }
 
   /* ---------- options, how to play, reset ---------- */
@@ -827,13 +808,7 @@
   function dailyTicket() {
     const el = $('daily'); if (!el) return;
     const t = today(), d = dailyOf(t);
-    const chip = $('hbDaily');
-    if (!dailyUnlocked() || !d) { el.innerHTML = ''; if (chip) chip.innerHTML = ''; return; }
-    if (chip) {
-      const won = !!dailyRec(t);
-      chip.innerHTML = '<button class="hb-d' + (won ? ' won' : '') + '" aria-label="' + esc(won ? 'Daily Move won today. Show it' : 'Play today\'s Daily Move') + '">' + (won ? IC.tick : '') + '<span>' + (won ? 'Daily done' : 'Daily Move') + '</span></button>';
-      chip.firstChild.onclick = () => { SFX.tap(); if (won) $('scroll').scrollTo({ top: 0, behavior: 'smooth' }); else startDaily(t); };
-    }
+    if (!dailyUnlocked() || !d) { el.innerHTML = ''; return; }
     const r = dailyRec(t), lv = d.level, ballers = lv.order.length, gaffer = Math.ceil(d.bot * 1.2 * 10) / 10;
     const sub = (['', 'One player', 'Two players', 'Three players', 'Four players', 'Five players', 'Six players'][ballers] || ballers + ' players') + ' · ' + esc(d.template || '');
     const days = weekOf(t).map((day, k) => {
