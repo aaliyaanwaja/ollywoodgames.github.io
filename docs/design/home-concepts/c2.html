@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C v2: the Daily Move on the cover</title>
+<link rel="stylesheet" href="../../../one-man-team/css/style.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="c.css">
+<style>
+/* v2: the cover story is "today's lead". While a player is learning (no drills yet, or season 1 not finished) the lead is
+   their next learning step. From the end of season 1 the lead is the Daily Move, every day, in the same place. */
+.story .kick.daily { background: var(--mustard); }
+.story .kick.learn { background: var(--sky); }
+.art .gaf { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: baseline; gap: 6px; padding: 5px 9px; background: var(--ink); color: var(--chalk); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); }
+.art .gaf small { font: 700 calc(13px * var(--ts))/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--mustard); }
+.art .gaf b { font: 400 22px/1 var(--display); letter-spacing: .02em; }
+.st-b { flex-wrap: wrap; align-items: flex-start; }
+.st-b .go { margin-top: 4px; }
+.st-b > .wkrow { flex-basis: 100%; }
+.st-b .lead { display: block; margin-top: 4px; font: 500 calc(14px * var(--ts))/1.35 var(--text); color: var(--ink); }
+.st-b .wkrow { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ink-soft); }
+.st-b .wkrow .lbl { flex: none; width: 46px; line-height: 1.2; font-weight: 700; color: var(--ink-soft); }
+.st-b .wkrow .wk { flex: 1; }
+.st-b .wd i { width: 26px; height: 26px; } .st-b .wd small { font-size: calc(12px * var(--ts)); }
+.st-b .go { flex: none; align-self: center; width: 56px; height: 56px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; box-shadow: 2px 2px 0 var(--ink); background: var(--mustard); }
+.st-b .go .ic { width: 26px; height: 26px; stroke-width: 2.5; }
+.st-b .stat { display: flex; gap: 16px; margin-top: 6px; }
+.st-b .stat span { display: flex; flex-direction: column; gap: 2px; }
+.st-b .stat small { font-size: calc(12px * var(--ts)); }
+.st-b .stat b { font: 400 22px/1 var(--display); }
+/* the daily won today: an ink stamp across the art */
+.won-stamp { position: absolute; left: 50%; top: 44%; display: flex; align-items: center; gap: 10px; padding: 8px 14px 9px; background: var(--chalk); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-50%, -50%) rotate(-5deg); white-space: nowrap; }
+.won-stamp b { font: 400 34px/1 var(--display); text-transform: uppercase; color: var(--ink); }
+.won-stamp .stars i { width: 24px; height: 24px; }
+.art.dim svg { opacity: .55; }
+.st-b .acts { display: flex; gap: 8px; margin-top: 10px; }
+.st-b .acts .btn { flex: 1; min-height: 44px; font-size: calc(16px * var(--ts)); box-shadow: 2px 2px 0 var(--ink); }
+/* the learning path pips on the first-run cover */
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.steps span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.steps i { height: 10px; border: 2px solid var(--ink); border-radius: 2px; background: var(--chalk); }
+.steps span.on i { background: var(--sky); } .steps span.done i { background: var(--mustard); }
+.steps small { font: 700 calc(12px * var(--ts))/1.1 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.steps span.on small { color: var(--ink); }
+.row .no.fx { background: var(--tomato); }
+.row .no.dr { background: var(--sky); }
+.meter4 { display: flex; gap: 4px; margin-top: 2px; } .meter4 i { width: 28px; height: 10px; border: 2px solid var(--ink-soft); border-radius: 2px; } .meter4 i.on { background: var(--mustard); border-color: var(--ink); }
+.cta.learn { background: var(--sky); }
+/* the one-time "new in the programme" page */
+.pgx { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 20px 0; overflow: hidden; }
+.pgx h1 { margin-top: 20px; font: 400 52px/.92 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.pgx h1 i { font-style: normal; color: var(--tomato); }
+.pgx .lede { margin-top: 12px; font-size: calc(17px * var(--ts)); line-height: 1.4; }
+.pgx ol { margin-top: 18px; }
+.pgx li { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--ink-soft); }
+.pgx li .num { width: 30px; height: 30px; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--mustard); border-radius: 4px; font: 400 18px/1 var(--display); }
+.pgx li b { display: block; font: 700 calc(17px * var(--ts))/1.1 var(--label); letter-spacing: .04em; text-transform: uppercase; }
+.pgx li p { margin-top: 3px; font-size: calc(14.5px * var(--ts)); line-height: 1.38; }
+.pgx .wkbox { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 12px; background: var(--chalk); border: 2px solid var(--ink); border-left: 6px solid var(--mustard); border-radius: 6px; }
+.pgx .wkbox .lbl { flex: none; width: 70px; font-weight: 700; line-height: 1.25; } .pgx .wkbox .wk { flex: 1; }
+.pgx .rosette { position: absolute; right: 18px; top: 48px; width: 76px; height: 76px; display: grid; place-items: center; background: var(--mustard); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 3px 3px 0 var(--ink); transform: rotate(8deg);
+  font: 700 calc(13px * var(--ts))/1.05 var(--label); letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.pg-foot2 { flex: none; display: flex; gap: 12px; padding: 12px 16px 12px; border-top: 2px solid var(--ink); background: var(--paper); }
+.pg-foot2 .btn { min-height: 56px; font-size: calc(19px * var(--ts)); }
+.pg-foot2 .btn.p { flex: 2; background: var(--mustard); }
+</style></head>
+<body>
+<div class="app" id="app"></div>
+<script src="../../../one-man-team/js/brand.js"></script>
+<script src="../../../one-man-team/js/levels/pack1.js"></script><script src="../../../one-man-team/js/levels/pack2.js"></script><script src="../../../one-man-team/js/levels/pack3.js"></script><script src="../../../one-man-team/js/levels/pack4.js"></script>
+<script src="../../../one-man-team/js/levels/pack5.js"></script><script src="../../../one-man-team/js/levels/pack6.js"></script><script src="../../../one-man-team/js/levels/pack7.js"></script><script src="../../../one-man-team/js/levels/pack8.js"></script>
+<script src="../../../one-man-team/js/levels/story.js"></script><script src="../../../one-man-team/js/levels/daily.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { IC, esc, daily: D, chapters, next: nx, cur, no, LV, story, S } = M;
+  const view = new URLSearchParams(location.search).get('v') || 'cover';
+  const st = story(nx), sc = (st.score || '').replace('-', '–');
+  const learning = S === 0 || !D.open;
+  const issue = S === 0 ? 'Issue No. 1' : 'Issue ' + D.n + ' · ' + M.dateShort;
+  const head = '<div class="c-top"><div class="strip"><span>Matchday programme</span><span>' + issue + '</span></div><button class="ib">' + IC.gear + '</button></div>' +
+    '<div class="c-wm"><span class="title">' + M.wordmark + '</span></div>';
+  const starLbl = '<span class="lbl soft">' + IC.star.replace('class="st"', 'class="st" style="width:14px;height:14px;fill:#F2B705;stroke:#14213D"') + ' ' + M.total + ' of 180 stars</span>';
+  const seasonRow = '<button class="row"><span class="no pg"><small>Season</small><b>' + cur.n + '</b></span><span><span class="t"><b>' + esc(cur.name) + '</b></span>' +
+    '<span class="m">' + M.chStats(cur).won + ' of ' + cur.size + ' won · Season ' + cur.n + ' of 8</span><span class="mini">' +
+    chapters.map(c => '<i class="' + (c === cur ? 'cur' : !M.chStats(c).open ? 'shut' : '') + '"></i>').join('') + '</span></span>' + IC.chev + '</button>';
+  const fixRow = '<button class="row"><span class="no fx"><small>No.</small><b>' + no(nx) + '</b></span><span><span class="t"><b>Next fixture</b><i>' + esc(LV[nx].name) + '</i></span>' +
+    '<span class="m">v ' + esc(st.opp) + ' · ' + esc(st.minute) + '′ · ' + sc + '</span></span>' + IC.chev + '</button>';
+  const lockedDaily = '<div class="row off"><span class="no">' + IC.lock + '</span><span><span class="t"><b>Daily Move</b><i>After season 1</i></span>' +
+    '<span class="m">A new move every day, the same for everyone. <b>Win ' + D.left + ' more</b> to open it.</span>' +
+    (S >= 1 ? '<span class="meter4">' + [0, 1, 2, 3].map(k => '<i class="' + (M.rec(k) != null ? 'on' : '') + '"></i>').join('') + '</span>' : '') + '</span></div>';
+  const dock = (b, s, cls) => '<div class="dock"><button class="cta' + (cls ? ' ' + cls : '') + '"><b>' + b + '</b><small>' + s + '</small>' + IC.next + '</button></div>';
+
+  function cover() {
+    let story_, rows, dk;
+    if (S === 0) {
+      // first open: the description is the cover story; the drills are the only way forward
+      story_ = '<button class="story"><div class="art">' + M.lineup(LV[0]) + '<span class="kick learn">Start here</span></div>' +
+        '<div class="st-b"><span><small>Welcome to Repeatersbury Town</small><b>You are the whole team</b>' +
+        '<span class="lead">Play the pass. Then go back and be the player who runs onto it. Every player, one at a time, until the last one scores.</span>' +
+        '<span class="steps"><span class="on"><i></i><small>4 drills</small></span><span><i></i><small>Fixture 1</small></span><span><i></i><small>Season 1</small></span><span><i></i><small>Daily Move</small></span></span></span></div></button>';
+      rows = '<button class="row"><span class="no dr"><small>Drill</small><b>1</b></span><span><span class="t"><b>Drills</b><i>Four, about two minutes</i></span><span class="m">Shoot · run · pass ahead · the rewind</span></span>' + IC.chev + '</button>' + lockedDaily;
+      dk = dock('Start the drills', 'The coach talks you through every touch', 'learn');
+    } else if (learning) {
+      // learning, mid season 1: the next fixture is still the lead; the daily waits in its row with a meter
+      story_ = '<button class="story"><div class="art">' + M.lineup(LV[nx]) + '<span class="kick learn">Your next fixture</span>' + (sc ? '<span class="board sm"><span class="min">' + esc(st.minute) + '′</span><span class="sc">' + sc + '</span></span>' : '') + '</div>' +
+        '<div class="st-b"><span><small>No. ' + no(nx) + ' · ' + esc(st.match) + ' · ' + esc(cur.comp) + '</small><b>' + esc(LV[nx].name) + '</b><em>v ' + esc(st.opp) + '</em>' +
+        '<span class="lead" style="color:var(--ink-soft)">The coach is with you until the end of season 1.</span></span></div></button>';
+      rows = lockedDaily + seasonRow;
+      dk = dock('Kick off', 'No. ' + no(nx) + ' · ' + esc(LV[nx].name));
+    } else {
+      // the Daily Move is the lead from the end of season 1 onwards
+      const art = M.lineup(D.level);
+      if (D.won) {
+        story_ = '<button class="story"><div class="art dim">' + art + '<span class="kick daily">Daily Move · No. ' + D.n + '</span><span class="won-stamp"><b>Won <span style="text-transform:none">9.8s</span></b>' + M.stars(3) + '</span></div>' +
+          '<div class="st-b"><span><small>' + D.players + ' · ' + D.takes + ' takes</small><b>' + esc(D.name) + '</b>' +
+          '<span class="lead">Three stars, under the gaffer’s 7.4s. Next Daily Move tomorrow.</span></span>' +
+          '<div class="wkrow"><span class="lbl">This week</span>' + M.weekHtml() + '</div></div></button>';
+      } else {
+        story_ = '<button class="story"><div class="art">' + art + '<span class="kick daily">Daily Move · No. ' + D.n + '</span><span class="gaf"><small>Gaffer</small><b>' + D.gaffer + 's</b></span></div>' +
+          '<div class="st-b"><span><small>Today’s move · ' + D.players + '</small><b>' + esc(D.name) + '</b>' +
+          (S === 2 ? '<span class="lead">New today: the same move for everyone. Take as many goes as you like.</span>' : '') + '</span><span class="go">' + IC.next + '</span>' + (S === 2 ? '' : '<div class="wkrow"><span class="lbl">This week</span>' + M.weekHtml() + '</div>') + '</div></button>';
+      }
+      rows = fixRow + seasonRow;
+      dk = dock('Kick off', 'No. ' + no(nx) + ' · ' + esc(LV[nx].name));
+    }
+    return '<section class="cover">' + head + story_ + '<div class="inside"><div class="sh"><span class="lbl">In this issue</span>' + (S ? starLbl : '<span class="lbl soft">Season 1 of 8</span>') + '</div>' + rows + '</div></section>' + dk;
+  }
+  function unlock() {
+    return '<section class="pgx" style="position:relative"><div class="strip"><span>New in the programme</span><span>Issue ' + D.n + '</span></div><span class="rosette">Season 1<br>won</span>' +
+      '<h1>The Daily<br><i>Move</i></h1><p class="lede">One new move every day. The same move for every player in the world.</p><ol>' +
+      [['Unlimited takes', 'Fail as often as you like. Only your best time counts.'],
+       ['Beat the gaffer', 'Score faster than his time for the third star.'],
+       ['Fill the week', 'Play every day from Monday to Sunday for a full week.'],
+       ['Send it to a mate', 'Share your time. They can play the same move from the link.']].map((x, i) => '<li><span class="num">' + (i + 1) + '</span><div><b>' + x[0] + '</b><p>' + x[1] + '</p></div></li>').join('') +
+      '</ol><div class="wkbox"><span class="lbl">Your week starts today</span>' + M.weekHtml() + '</div></section>' +
+      '<div class="pg-foot2"><button class="btn">Later</button><button class="btn p">Play today’s move</button></div>';
+  }
+  document.getElementById('app').innerHTML = view === 'unlock' ? unlock() : cover();
+})();
+</script>
+</body></html>

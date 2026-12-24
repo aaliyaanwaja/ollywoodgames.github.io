@@ -11,7 +11,8 @@
   chapters.forEach(c => { c.size = c.to - c.from + 1; c.comp = (LV[c.from].story || {}).comp || ''; });
   const PATTERN = [3, 2, 3, 1, 2, 3, 3, 2];
   const done = {};
-  if (S === 1) done[0] = 2; else for (let i = 0; i < 20; i++) done[i] = PATTERN[(i + 1) % 8];
+  const DW = Q.get('dw') === '1';
+  if (S === 1) done[0] = 2; else if (S === 2) [2, 3, 2, 3].forEach((v, i) => { done[i] = v; }); else if (S >= 4) for (let i = 0; i < 20; i++) done[i] = PATTERN[(i + 1) % 8];
   const rec = i => done[i];
   const unlocked = i => i === 0 || done[i - 1] != null;
   const next = LV.findIndex((_, i) => done[i] == null);
@@ -27,12 +28,13 @@
   const TODAY = '2026-12-23', WEEK = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
   const dd = (window.OMT_DAILY.days || []).find(d => d.date === TODAY);
   const dailyWon = S === 4 ? { '2026-12-21': 11.2, '2026-12-22': 9.8 } : {};
+  if (DW) dailyWon[TODAY] = 9.8;
   const PL = ['', 'One player', 'Two players', 'Three players', 'Four players', 'Five players', 'Six players'];
   const daily = {
-    open: S === 4, n: dd.n, name: dd.level.name, players: PL[dd.level.order.length] || dd.level.order.length + ' players',
+    open: S >= 2, won: DW, bestT: DW ? '9.8' : null, takes: 6, bot: dd.bot, level: dd.level, n: dd.n, name: dd.level.name, players: PL[dd.level.order.length] || dd.level.order.length + ' players',
     gaffer: (Math.ceil(dd.bot * 1.2 * 10) / 10).toFixed(1), best: null, toGo: cur ? chStats(chapters[0]).won : 0,
     left: chapters[0].size - chStats(chapters[0]).won,
-    week: WEEK.map((d, k) => ({ d, k: 'MTWTFSS'[k], cls: dailyWon[d] ? 'won' : d === TODAY ? 'today' : d < TODAY ? 'miss' : 'future' }))
+    week: WEEK.map((d, k) => ({ d, k: 'MTWTFSS'[k], cls: dailyWon[d] ? 'won' : d === TODAY ? 'today' : d < TODAY ? (S === 2 ? 'off' : 'miss') : 'future' }))
   };
 
   const svg = (d, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
@@ -72,6 +74,29 @@
 
   const topbar = strip => '<header class="tbar">' + (strip ? '<div class="strip"><span>Official matchday programme</span><span>Repeatersbury Town</span></div>' : '') +
     '<div class="tb-row"><span class="title">' + (window.OMT_BRAND ? window.OMT_BRAND.line : 'One-Man Team') + '</span><span class="tally">' + IC.star + '<span>' + total + '<small>/180</small></span></span><button class="ib" aria-label="Options">' + IC.gear + '</button></div></header>';
-  window.M = { topbar, stubHtml, seasonHtml, S, LV, esc, chapters, rec, unlocked, next, total, won, cur, chStats, no, story, situation, daily, IC, stars, weekHtml,
+  /* a line-up drawn from the real level data (pitch 50 x 60, their goal at the top), in the brief's printed style */
+  function lineup(lv, o) {
+    o = o || {}; const g = []; const R = 2.3;
+    g.push('<rect x="-150" y="-20" width="350" height="100" fill="#2F7D4F"/>');
+    for (let y = -10; y < 70; y += 10) g.push('<rect x="-150" y="' + y + '" width="350" height="5" fill="#2A7046"/>');
+    g.push('<g fill="none" stroke="#FBF8F0" stroke-width=".45" opacity=".9"><path d="M11 -1v13h28v-13"/><path d="M18 -1v5h14v-5"/><path d="M19.5 12a6.5 6.5 0 0 0 11 0"/></g>');
+    const k = lv.kit || {}, us = (k.us || ['#E4572E', '#F2EAD8']), th = (k.them || ['#14213D', '#8EC5D6']);
+    const a0 = lv.att[lv.order[0]];
+    if (lv.att.length > 1) { const a1 = lv.att[lv.order[1]]; g.push('<path d="M' + a0.x + ' ' + a0.y + 'L' + a1.x + ' ' + (a1.y - 3) + '" fill="none" stroke="#F2B705" stroke-width=".7" stroke-dasharray="1.6 1.2" stroke-linecap="round"/>'); }
+    lv.att.forEach((a, i) => { if (i === lv.order[0]) return; g.push('<path d="M' + a.x + ' ' + a.y + 'l' + ((25 - a.x) * .25) + ' -9" fill="none" stroke="#FBF8F0" stroke-width=".6" stroke-dasharray=".1 1.6" stroke-linecap="round"/>'); });
+    (lv.def || []).forEach(d => g.push('<circle cx="' + d.x + '" cy="' + d.y + '" r="' + R + '" fill="' + th[0] + '" stroke="' + th[1] + '" stroke-width=".55"/><circle cx="' + d.x + '" cy="' + d.y + '" r="' + (R + .3) + '" fill="none" stroke="#14213D" stroke-width=".35"/>'));
+    g.push('<circle cx="25" cy="2.4" r="2.1" fill="#F2B705" stroke="#14213D" stroke-width=".45"/>');
+    lv.att.forEach((a, i) => {
+      const dec = a.role === 'decoy', c = dec ? '#8EC5D6' : us[0];
+      if (i === lv.order[0]) g.push('<circle cx="' + a.x + '" cy="' + a.y + '" r="' + (R + 1.3) + '" fill="none" stroke="#F2B705" stroke-width=".7"/>');
+      g.push('<circle cx="' + a.x + '" cy="' + a.y + '" r="' + R + '" fill="' + c + '" stroke="#14213D" stroke-width=".5"/><text x="' + a.x + '" y="' + (a.y + .95) + '" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="2.7" text-anchor="middle" fill="#14213D">' + a.num + '</text>');
+    });
+    g.push('<circle cx="' + (a0.x + 1.6) + '" cy="' + (a0.y - 2.1) + '" r=".95" fill="#FBF8F0" stroke="#14213D" stroke-width=".35"/>');
+    const ys = lv.att.map(a => a.y).concat((lv.def || []).map(d => d.y)), xs = lv.att.map(a => a.x).concat((lv.def || []).map(d => d.x));
+    const top = Math.max(-1, Math.min.apply(null, ys) - 7), bot = Math.min(61, Math.max.apply(null, ys) + 5);
+    const l = Math.min(4, Math.min.apply(null, xs) - 5), r = Math.max(46, Math.max.apply(null, xs) + 5);
+    return '<svg viewBox="' + l + ' ' + top + ' ' + (r - l) + ' ' + (bot - top) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + g.join('') + '</svg>';
+  }
+  window.M = { lineup, DW, topbar, stubHtml, seasonHtml, S, LV, esc, chapters, rec, unlocked, next, total, won, cur, chStats, no, story, situation, daily, IC, stars, weekHtml,
     wordmark: window.OMT_BRAND ? window.OMT_BRAND.line : 'One-Man Team', club: 'Repeatersbury Town', dateLong: 'Wednesday 23 December', dateShort: 'Wed 23 Dec' };
 })();
